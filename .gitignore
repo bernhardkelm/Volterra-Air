@@ -1,0 +1,36 @@
+# runtime state of the server
+/firmware/data/
+
+node_modules
+dist
+*.tsbuildinfo
+__pycache__/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+.DS_Store
+
+# Editor history (VS Code Local History, KiCad .history)
+.history
+*.history
+
+# .env holds only defaults and is committed, .env.local is not
+*.local
+
+# local tool settings
+.claude
+
+# Editor directories and files
+**/.vscode/*
+!**/.vscode/extensions.json
+.idea
+*.sw?
+
+# KiCad lock files, autosave archives, view state and scratch files
+*.lck
+*-backups/
+*.kicad_prl
+hardware/*/check/

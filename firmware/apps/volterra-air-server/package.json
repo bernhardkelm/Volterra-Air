@@ -1,0 +1,45 @@
+{
+  "name": "volterra-air-server",
+  "version": "1.0.0",
+  "description": "A server for the Volterra Air application",
+  "scripts": {
+    "start:dev": "tsx watch src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck:watch": "tsc -w -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "build": "tsc -p tsconfig.json && rm -rf dist/animations && cp -r src/animations dist/animations",
+    "start": "node dist/index.js",
+    "format": "prettier --write src/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bernhardkelm/Volterra-Air.git"
+  },
+  "keywords": [],
+  "author": "Bernhard Kelm",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@volterra/types": "*",
+    "compression": "^1.8.2",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "i2c-bus": "^5.2.3",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.33.0",
+    "@types/compression": "^1.8.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/ws": "^8.18.2",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.3.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.18",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0"
+  }
+}

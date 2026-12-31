@@ -1,0 +1,29 @@
+[Unit]
+Description=Volterra Air Wi-Fi Country
+# at boot the country must be set before NetworkManager connects
+Before=NetworkManager.service
+# iw only finds nl80211 once the module is loaded
+Wants=modprobe@cfg80211.service
+After=modprobe@cfg80211.service
+RequiresMountsFor=@DATA_DIR@
+ConditionPathExists=@DATA_DIR@/wifi-country
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/volterra/wifi-country @DATA_DIR@/wifi-country
+TimeoutStartSec=10
+CapabilityBoundingSet=CAP_NET_ADMIN
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_NETLINK
+RestrictNamespaces=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

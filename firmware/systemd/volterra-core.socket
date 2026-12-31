@@ -1,0 +1,10 @@
+[Unit]
+Description=Volterra Air Core Server Socket
+
+[Socket]
+# one dual-stack socket, the server only listens on the first passed descriptor
+ListenStream=@PORT@
+BindIPv6Only=both
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,7 @@
+debian/owntone.conf etc
+debian/10-volterra.conf usr/lib/systemd/system/owntone.service.d
+usr/lib/*/owntone/owntone-sqlext.so
+usr/lib/systemd/system/owntone.service
+usr/sbin/owntone
+usr/share/man/man8/owntone.8
+usr/share/owntone/htdocs

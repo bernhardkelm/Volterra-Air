@@ -1,0 +1,228 @@
+/* ── Raw palette ────────────────────────────────────────────────────────────── */
+
+:root {
+  --va-bg: oklch(0.97 0.006 80);
+  --va-rule: oklch(0.86 0.007 80);
+  --va-ink: oklch(0.11 0.012 80);
+  --va-ink-mid: oklch(0.48 0.01 80);
+  --va-ink-dim: oklch(0.72 0.008 80);
+  --va-accent: oklch(0.58 0.16 48);
+  --va-accent-bg: oklch(0.94 0.06 48);
+  --va-white: oklch(1 0 0);
+
+  --va-bg-dark: oklch(0.19 0.01 60);
+  --va-rule-dark: oklch(0.28 0.012 60);
+  --va-ink-dark: oklch(0.93 0.008 70);
+  --va-ink-mid-dark: oklch(0.72 0.01 60);
+  --va-ink-dim-dark: oklch(0.56 0.01 50);
+  --va-accent-bg-dark: oklch(0.27 0.06 48);
+
+  --va-led-panel: oklch(0.15 0.012 60);
+  --va-led-panel-thumb: oklch(0.18 0.012 60);
+  --va-led-off: oklch(0.24 0.01 60);
+  --va-led-off-ring: oklch(0.3 0.01 60);
+}
+
+/* ── Semantic aliases (light defaults) ──────────────────────────────────────── */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: var(--va-bg);
+  --ink: var(--va-ink);
+  --ink-mid: var(--va-ink-mid);
+  --ink-dim: var(--va-ink-dim);
+  --rule: var(--va-rule);
+  --accent: var(--va-accent);
+  --accent-bg: var(--va-accent-bg);
+  --on-accent: var(--va-white);
+
+  /* LED panel stays dark in both schemes, it mirrors the hardware matrix */
+  --led-panel: var(--va-led-panel);
+  --led-panel-thumb: var(--va-led-panel-thumb);
+  --led-off: var(--va-led-off);
+  --led-off-ring: var(--va-led-off-ring);
+  --led-on: var(--accent);
+  --led-focus: var(--va-ink-dark);
+
+  --font-main: 'Space Grotesk Variable', 'Space Grotesk', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+/* ── Dark mode ───────────────────────────────────────────────────────────────── */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: var(--va-bg-dark);
+    --ink: var(--va-ink-dark);
+    --ink-mid: var(--va-ink-mid-dark);
+    --ink-dim: var(--va-ink-dim-dark);
+    --rule: var(--va-rule-dark);
+    --accent-bg: var(--va-accent-bg-dark);
+  }
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: var(--va-bg-dark);
+  --ink: var(--va-ink-dark);
+  --ink-mid: var(--va-ink-mid-dark);
+  --ink-dim: var(--va-ink-dim-dark);
+  --rule: var(--va-rule-dark);
+  --accent-bg: var(--va-accent-bg-dark);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: var(--va-bg);
+  --ink: var(--va-ink);
+  --ink-mid: var(--va-ink-mid);
+  --ink-dim: var(--va-ink-dim);
+  --rule: var(--va-rule);
+  --accent-bg: var(--va-accent-bg);
+}
+
+/* ── Tints, resolve against the theme ink because data-theme sits on :root ───── */
+
+:root {
+  --tint-hover: oklch(from var(--ink) l c h / 0.04);
+  --tint-surface: oklch(from var(--ink) l c h / 0.02);
+}
+
+/* ── Typography scale ────────────────────────────────────────────────────────── */
+
+:root {
+  --va-font-base: 1rem;
+
+  --va-weight-regular: 400;
+  --va-weight-semibold: 600;
+  --va-weight-bold: 700;
+
+  --va-display-xl-size: calc(var(--va-font-base) * 7.5);
+  --va-display-xl-weight: var(--va-weight-bold);
+  --va-display-xl-tracking: -0.04em;
+
+  --va-display-lg-size: calc(var(--va-font-base) * 5);
+
+  --va-heading-size: calc(var(--va-font-base) * 28 / 16);
+  --va-heading-weight: var(--va-weight-bold);
+  --va-heading-tracking: -0.03em;
+
+  --va-heading-sm-size: calc(var(--va-font-base) * 22 / 16);
+  --va-heading-sm-weight: var(--va-weight-bold);
+  --va-heading-sm-tracking: -0.03em;
+
+  --va-title-size: calc(var(--va-font-base) * 15 / 16);
+  --va-title-tracking: -0.02em;
+
+  --va-wordmark-size: calc(var(--va-font-base) * 15 / 16);
+  --va-wordmark-weight: var(--va-weight-bold);
+  --va-wordmark-tracking: 0.22em;
+
+  --va-body-size: calc(var(--va-font-base) * 14 / 16);
+  --va-body-weight: var(--va-weight-regular);
+  --va-body-tracking: -0.01em;
+
+  --va-data-size: calc(var(--va-font-base) * 13 / 16);
+  --va-data-tracking: 0.06em;
+
+  --va-label-size: calc(var(--va-font-base) * 11 / 16);
+  --va-label-tracking: 0.18em;
+  --va-label-tight-tracking: 0.14em;
+  --va-label-compact-tracking: 0.08em;
+
+  --va-label-sm-size: calc(var(--va-font-base) * 9 / 16);
+  --va-label-sm-tracking: 0.18em;
+}
+
+/* ── Spacing scale (step N is N units) ───────────────────────────────────────── */
+
+:root {
+  --va-space-unit: 8px;
+
+  --va-space-quarter: calc(var(--va-space-unit) / 4);
+  --va-space-half: calc(var(--va-space-unit) / 2);
+  --va-space-1: var(--va-space-unit);
+  --va-space-1-5: calc(var(--va-space-unit) * 1.5);
+  --va-space-2: calc(var(--va-space-unit) * 2);
+  --va-space-3: calc(var(--va-space-unit) * 3);
+  --va-space-4: calc(var(--va-space-unit) * 4);
+  --va-space-5: calc(var(--va-space-unit) * 5);
+
+  /* side padding of page headers, sections and rows */
+  --va-page-pad-x: var(--va-space-5);
+
+  --va-header-h: calc(var(--va-space-unit) * 9);
+  --va-header-h-mob: calc(var(--va-space-unit) * 7);
+  --va-footer-h: calc(var(--va-space-unit) * 4.5);
+  --va-nav-h: calc(var(--va-space-unit) * 5);
+  --va-fill-bar-w: 3px;
+  --va-target-min: calc(var(--va-space-unit) * 3);
+  --va-target-touch: calc(var(--va-space-unit) * 5.5);
+}
+
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
+  :root {
+    --va-page-pad-x: var(--va-space-2);
+  }
+}
+
+/* ── Controls: buttons, select triggers, segmented choices ───────────────────── */
+
+:root {
+  --va-control-h: calc(var(--va-space-unit) * 3.5);
+  --va-control-icon: var(--va-target-min);
+  --va-control-pad-x: var(--va-space-1-5);
+  --va-control-gap: var(--va-space-1);
+  --va-control-font-size: var(--va-label-size);
+  --va-control-tracking: var(--va-label-tight-tracking);
+}
+
+/* ── Borders and focus ───────────────────────────────────────────────────────── */
+
+:root {
+  --va-stroke-thick: 2px;
+
+  --va-border: 1px solid var(--rule);
+  --va-border-ink: 1px solid var(--ink);
+  --va-border-dim: 1px solid var(--ink-dim);
+  --va-border-dashed: 1px dashed var(--ink-dim);
+  --va-border-accent: 1px solid var(--accent);
+
+  --va-focus-ring: var(--va-stroke-thick) solid var(--ink);
+  --va-focus-offset: var(--va-space-quarter);
+
+  --va-opacity-disabled: 0.4;
+}
+
+/* ── Elevation ───────────────────────────────────────────────────────────────── */
+
+:root {
+  --va-z-step: 10;
+  --va-z-dropdown: calc(var(--va-z-step) * 2);
+
+  --va-shadow-led-glow: 0 0 calc(var(--va-space-unit) * 1.25) var(--led-on);
+  --va-shadow-led-glow-sm: 0 0 var(--va-space-half) var(--led-on);
+  --va-shadow-led-off: inset 0 0 0 1px var(--led-off-ring);
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────────── */
+
+:root {
+  --va-duration-unit: 60ms;
+
+  --va-duration-instant: var(--va-duration-unit);
+  --va-duration-fast: calc(var(--va-duration-unit) * 2);
+  --va-duration-base: calc(var(--va-duration-unit) * 3);
+  --va-duration-spin: calc(var(--va-duration-unit) * 12);
+
+  --va-ease: ease;
+  --va-ease-linear: linear;
+
+  --va-transition-colors:
+    color var(--va-duration-fast) var(--va-ease),
+    background-color var(--va-duration-fast) var(--va-ease),
+    border-color var(--va-duration-fast) var(--va-ease);
+}

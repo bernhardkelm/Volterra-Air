@@ -1,0 +1,48 @@
+{
+  "name": "volterra-air-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start:dev": "vite",
+    "typecheck": "vue-tsc --build",
+    "typecheck:watch": "vue-tsc --noEmit -w -p tsconfig.app.json",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "build": "run-p typecheck \"build-only {@}\" --",
+    "preview": "vite preview",
+    "build-only": "vite build",
+    "format": "prettier --write src/"
+  },
+  "author": "Bernhard Kelm",
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource-variable/space-grotesk": "^6.0.2",
+    "@fontsource/space-mono": "^6.0.2",
+    "@volterra/types": "*",
+    "@vue/devtools-api": "^8.2.1",
+    "pinia": "^4.1.1",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.7"
+  },
+  "devDependencies": {
+    "@tsconfig/node24": "^24.0.6",
+    "@types/node": "^24.19.5",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/tsconfig": "^0.9.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-vue": "~10.14.0",
+    "jiti": "^2.7.0",
+    "npm-run-all2": "^9.1.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6",
+    "vite-plugin-vue-devtools": "^8.2.1",
+    "vue-tsc": "^3.4.5"
+  }
+}

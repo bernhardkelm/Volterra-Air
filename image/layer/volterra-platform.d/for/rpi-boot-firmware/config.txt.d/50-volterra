@@ -1,0 +1,6 @@
+dtparam=i2c_arm=on
+dtparam=audio=off
+dtoverlay=hifiberry-dacplusadc
+dtoverlay=
+# covers a hang before systemd takes over, tryboot then falls back to the old slot
+kernel_watchdog_timeout=60

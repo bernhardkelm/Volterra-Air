@@ -1,0 +1,23 @@
+# METABEGIN
+# X-Env-Layer-Name: volterra-platform
+# X-Env-Layer-Category: app
+# X-Env-Layer-Desc: Debian Trixie with the hardware and network setup Volterra needs
+# X-Env-Layer-Version: 1.0.0
+# X-Env-Layer-Requires: debian-trixie-arm64-multi,
+#  rpi-debian-trixie,
+#  rpi-essential-base,
+#  network-manager,
+#  wireless-regulatory,
+#  systemd-timesyncd
+# METAEND
+---
+mmdebstrap:
+  packages:
+    - alsa-utils
+    - avahi-daemon
+    - dnsmasq-base
+    - gpiod
+    - i2c-tools
+    - libnss-mdns
+    - polkitd
+    - wpasupplicant

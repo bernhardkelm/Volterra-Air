@@ -1,0 +1,34 @@
+{
+  "name": "volterra-air",
+  "version": "1.0.0",
+  "description": "volterra Air - Physical controls to connect analogue devices to HomePods",
+  "scripts": {
+    "run": "concurrently -n types,server,client -c cyan,magenta,green \"npm run -w ./packages/types watch\" \"npm run -w volterra-air-server start:dev\" \"npm run -w volterra-air-client start:dev\"",
+    "watch:lint": "concurrently -n lint:server,lint:client,lint:types -c blue,blue,blue   \"chokidar \\\"apps/volterra-air-server/src/**/*.ts\\\" --initial --debounce 200 -c \\\"npm run -w volterra-air-server lint\\\"\"   \"chokidar \\\"apps/volterra-air-client/src/**/*.{ts,vue}\\\" --initial --debounce 200 -c \\\"npm run -w volterra-air-client lint\\\"\"   \"chokidar \\\"packages/types/**/*.ts\\\" --initial --debounce 200 -c \\\"npm run -w @volterra/types lint\\\"\"",
+    "watch:typecheck": "concurrently -n tc:api,tc:client -c yellow,yellow \"npm run -w volterra-air-server typecheck:watch\" \"npm run -w volterra-air-client typecheck:watch\"",
+    "start:dev": "concurrently --kill-others-on-fail -n run,lint,types -c white,blue,yellow \"npm run run\" \"npm run watch:lint\" \"npm run watch:typecheck\""
+  },
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bernhardkelm/Volterra-Air.git"
+  },
+  "author": "Bernhard Kelm",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/bernhardkelm/Volterra-Air/issues"
+  },
+  "homepage": "https://github.com/bernhardkelm/Volterra-Air#readme",
+  "devDependencies": {
+    "chokidar-cli": "^3.0.0",
+    "concurrently": "^10.1.0"
+  },
+  "allowScripts": {
+    "i2c-bus@5.2.3": true,
+    "esbuild@0.28.2": true
+  }
+}

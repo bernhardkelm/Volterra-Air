@@ -1,0 +1,88 @@
+#!/bin/bash
+# Creates or updates the SSH account named in a request file (user name, password, one line each)
+# and turns SSH on. The file comes from an unprivileged service, everything in it is checked here.
+set -euo pipefail
+export LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
+REQUEST="$1"
+FLAG_DIR=/var/lib/volterra-access
+# only exists when Imager was set to public keys only, included by sshd_config.d/10-volterra.conf
+SSHD_CONF="$FLAG_DIR/sshd.conf"
+MAX_BYTES=1024
+MIN_UID=1000
+MAX_UID=59999
+
+# must not print any part of the request
+die() {
+  echo "error: $1" >&2
+  exit 1
+}
+
+trap 'rm -f -- "$REQUEST"' EXIT
+
+if [[ -L "$REQUEST" || ! -f "$REQUEST" ]]; then
+  die "request is missing or not a regular file"
+fi
+size="$(stat -c %s -- "$REQUEST")"
+if ((size > MAX_BYTES)); then
+  die "request is too large"
+fi
+# read drops NUL bytes silently, so control characters are looked for in the file
+if (($(tr -d '\000-\011\013-\037\177' <"$REQUEST" | wc -c) != size)); then
+  die "request contains control characters"
+fi
+{
+  IFS= read -r name || die "request is incomplete"
+  IFS= read -r password || die "request is incomplete"
+  if IFS= read -r extra || [[ -n "$extra" ]]; then
+    die "request has too many lines"
+  fi
+} <"$REQUEST"
+rm -f -- "$REQUEST"
+
+# ranges like a-z follow the collation order of the locale, C keeps them to ASCII
+if ! (LC_ALL=C && [[ "$name" =~ ^[a-z][a-z0-9_-]{0,30}$ ]]); then
+  die "invalid user name"
+fi
+if ((${#password} < 8 || ${#password} > 128)); then
+  die "invalid password length"
+fi
+case "$name" in
+  root | nobody | owntone | @SERVICE_USER@)
+    die "reserved user name"
+    ;;
+esac
+
+if entry="$(getent passwd "$name")"; then
+  IFS=: read -r _ _ uid _ _ home _ <<<"$entry"
+  if ((uid < MIN_UID || uid > MAX_UID)); then
+    die "user name belongs to a system account"
+  fi
+  usermod --append --groups sudo "$name"
+  if [[ ! -d "$home" ]]; then
+    mkhomedir_helper "$name" 0077
+  fi
+elif getent group "$name" >/dev/null; then
+  die "user name belongs to a system group"
+else
+  useradd --create-home --shell /bin/bash --groups sudo "$name"
+fi
+
+# printf is a shell builtin, the password shows up in no process list
+printf '%s:%s\n' "$name" "$password" | chpasswd
+
+install -d -m 755 "$FLAG_DIR"
+# password login is opened for this account only, all others keep needing a key
+if [[ -e "$SSHD_CONF" ]] && ! grep -qxF -e "Match User $name" "$SSHD_CONF"; then
+  {
+    cat "$SSHD_CONF"
+    printf 'Match User %s\nPasswordAuthentication yes\n' "$name"
+  } >"$SSHD_CONF.new"
+  # an empty file after a power cut would allow passwords for everyone
+  sync "$SSHD_CONF.new"
+  mv "$SSHD_CONF.new" "$SSHD_CONF"
+fi
+touch "$FLAG_DIR/ssh-enabled"
+chmod 644 "$FLAG_DIR/ssh-enabled"
+# a running sshd only reads a changed configuration on reload
+systemctl reload-or-restart ssh.service

@@ -1,0 +1,23 @@
+device:
+  layer: rpi4
+  storage_type: sd
+  hostname: volterra
+  user1: volterra-admin
+  user1sudo: passwd
+
+image:
+  layer: image-rota
+  boot_part_size: 256M
+  system_part_size: 2G
+  data_part_size: 2G
+  name: volterra
+
+rpipreseed:
+  domains: system,user
+
+layer:
+  app: volterra-app
+  update: volterra-update
+
+packages:
+  - out/pkgs/owntone.deb

@@ -1,0 +1,15 @@
+#!/bin/bash
+# Sets the Wi-Fi country named in a file. The file comes from an unprivileged service, so only
+# a code from the list is accepted and nothing of any other content is printed.
+set -euo pipefail
+
+COUNTRIES=/usr/lib/volterra/wifi-countries.txt
+
+code=""
+IFS= read -r -n 3 code <"$1" || true
+if ! [[ "$code" =~ ^[A-Z][A-Z]$ ]] || ! grep -qxF -e "$code" "$COUNTRIES"; then
+  echo "error: no valid country code" >&2
+  exit 1
+fi
+
+exec /usr/sbin/iw reg set "$code"

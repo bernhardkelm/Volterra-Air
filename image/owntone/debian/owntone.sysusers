@@ -1,0 +1,4 @@
+# OwnTone starts as root to bind the PTP ports 319 and 320, then switches to this user
+u owntone - "OwnTone media server" /var/lib/owntone /usr/sbin/nologin
+# access to /dev/snd
+m owntone audio

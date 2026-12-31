@@ -1,0 +1,13 @@
+{
+  "encoders": [
+    { "encoderIndex": 0, "clk":  5, "dt":  7, "sw":  8 },
+    { "encoderIndex": 1, "clk": 12, "dt": 13, "sw": 26 },
+    { "encoderIndex": 2, "clk": 23, "dt": 24, "sw": 25 },
+    { "encoderIndex": 3, "clk": 17, "dt": 27, "sw": 22 }
+  ],
+  "displays": [
+    { "zoneIndex": 1, "i2cAddress": 112 },
+    { "zoneIndex": 2, "i2cAddress": 114 },
+    { "zoneIndex": 3, "i2cAddress": 113 }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "volterra-hardware-tests",
+  "private": true,
+  "dependencies": {
+    "i2c-bus": "^5.2.3"
+  }
+}

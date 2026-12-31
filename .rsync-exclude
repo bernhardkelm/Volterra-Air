@@ -1,0 +1,21 @@
+# excluded paths are neither transferred nor deleted on the Pi by make sync
+.git
+node_modules
+dist
+*.tsbuildinfo
+*.local
+.claude
+/firmware/data
+/image/out
+/image/app/out
+/image/owntone/out
+/image/layer/volterra-update.d/customize.overlay/etc/rauc
+__pycache__
+.DS_Store
+.history
+*.history
+/hardware/*/check
+*.lck
+.vscode
+logs
+*.log

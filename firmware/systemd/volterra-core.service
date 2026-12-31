@@ -1,0 +1,52 @@
+[Unit]
+Description=Volterra Air Core Server
+After=network.target owntone.service
+Wants=owntone.service
+
+[Service]
+Type=simple
+User=@SERVICE_USER@
+WorkingDirectory=@APP_DIR@
+ExecStart=/usr/bin/node firmware/apps/volterra-air-server/dist/index.js
+# restart on clean exit too, nothing else drives the encoders and LEDs
+Restart=always
+RestartSec=2
+TimeoutStopSec=10
+StandardOutput=journal
+StandardError=journal
+# .env and .env.local are loaded by src/env.ts, no EnvironmentFile= so there is one loader
+Environment=NODE_ENV=production
+
+SupplementaryGroups=gpio i2c audio
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=read-only
+# data dir is created by install.sh, a missing path fails the namespace setup
+ReadWritePaths=@DATA_DIR@
+# FIFO directory, must match the directory of AUDIO_PIPE_PATH
+ReadWritePaths=-@FIFO_DIR@
+PrivateTmp=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+RemoveIPC=yes
+# AF_NETLINK for getifaddrs behind os.networkInterfaces() in the origin guard
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+DevicePolicy=closed
+DeviceAllow=char-gpiochip rw
+DeviceAllow=char-i2c rw
+DeviceAllow=char-alsa rw
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+d /var/lib/owntone 0750 owntone owntone -
+d /var/cache/owntone 0750 owntone owntone -
+# the numeric uid can differ between two images that share one /var
+Z /var/lib/owntone - owntone owntone -
+Z /var/cache/owntone - owntone owntone -

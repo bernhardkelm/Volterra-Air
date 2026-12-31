@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Volterra Air — Logo</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:        oklch(0.97 0.006 80);
+    --ink:       oklch(0.11 0.012 80);
+    --ink-mid:   oklch(0.48 0.010 80);
+    --ink-dim:   oklch(0.72 0.008 80);
+    --rule:      oklch(0.86 0.007 80);
+    --accent:    oklch(0.58 0.16 48);
+    --accent-bg: oklch(0.94 0.06 48);
+    --led-surface: oklch(0.15 0.012 60);
+    --led-off: oklch(0.24 0.010 60);
+    --led-off-stroke: oklch(0.30 0.010 60);
+  }
+  html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: 'Space Grotesk', sans-serif; -webkit-font-smoothing: antialiased; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--rule); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState } = React;
+
+// 8×8 "V" pattern — 1 = LED on, 0 = off
+// Designed: thick diagonals, meeting at bottom; reads as "V" at any size.
+const V_PATTERN = [
+  [1,1,0,0,0,0,1,1],
+  [1,1,0,0,0,0,1,1],
+  [0,1,1,0,0,1,1,0],
+  [0,1,1,0,0,1,1,0],
+  [0,0,1,1,1,1,0,0],
+  [0,0,1,1,1,1,0,0],
+  [0,0,0,1,1,0,0,0],
+  [0,0,0,1,1,0,0,0],
+];
+
+// ── Pixel V: the LED-grid logo mark ──────────────────────────────────────────
+function PixelV({ cell = 64, dot = 48, gap = 6, pad = 28, surface = true, glow = true, onColor, offColor }) {
+  const ON  = onColor  || 'var(--accent)';
+  const OFF = offColor || 'var(--led-off)';
+  const size = pad * 2 + cell * 8 + gap * 7;
+  return (
+    <div style={{
+      width: size, height: size,
+      background: surface ? 'var(--led-surface)' : 'transparent',
+      border: surface ? '1px solid var(--rule)' : 'none',
+      padding: pad,
+      display: 'grid',
+      gridTemplateColumns: `repeat(8, ${cell}px)`,
+      gridTemplateRows:    `repeat(8, ${cell}px)`,
+      gap,
+    }}>
+      {V_PATTERN.flat().map((on, i) => (
+        <div key={i} style={{
+          width: cell, height: cell,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          <div style={{
+            width: dot, height: dot, borderRadius: '50%',
+            background: on ? ON : OFF,
+            boxShadow: on && glow ? `0 0 ${Math.round(dot * 0.5)}px ${ON}` : (on ? 'none' : `inset 0 0 0 1px ${surface ? 'var(--led-off-stroke)' : 'var(--rule)'}`),
+          }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Section frame ────────────────────────────────────────────────────────────
+function Section({ title, sub, w, h, bg, children }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div>
+        <div style={{ fontFamily: 'Space Mono', fontSize: 10, letterSpacing: '0.18em', color: 'var(--ink-dim)', textTransform: 'uppercase', marginBottom: 6 }}>
+          {title}
+        </div>
+        <div style={{ fontFamily: 'Space Mono', fontSize: 11, color: 'var(--ink-mid)', letterSpacing: '0.04em' }}>{sub}</div>
+      </div>
+      <div style={{
+        width: w, height: h, background: bg || 'var(--bg)',
+        border: '1px solid var(--rule)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        padding: 32,
+      }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ── Wordmark Banner ─────────────────────────────────────────────────────────
+function WordmarkBanner({ dark = false }) {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', gap: 28,
+      padding: '24px 36px',
+      background: dark ? 'oklch(0.14 0.012 60)' : 'transparent',
+    }}>
+      <PixelV cell={22} dot={16} gap={3} pad={10} surface={true} glow={true} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div style={{
+          fontFamily: 'Space Grotesk', fontSize: 38, fontWeight: 700,
+          letterSpacing: '0.18em', textTransform: 'uppercase',
+          color: dark ? 'oklch(0.93 0.008 70)' : 'var(--ink)',
+          lineHeight: 1,
+        }}>VOLTERRA AIR</div>
+        <div style={{
+          fontFamily: 'Space Mono', fontSize: 11,
+          letterSpacing: '0.36em', textTransform: 'uppercase',
+          color: 'var(--accent)',
+        }}>MULTIROOM · AIRPLAY 2</div>
+      </div>
+    </div>
+  );
+}
+
+// ── Favicon (16×16 conceptually, rendered at 64 with the same 8×8 pattern) ──
+function Favicon({ size = 64 }) {
+  // Tightly packed: no padding, no surface — the V fills the entire square.
+  const cell = size / 8;
+  const dot = cell * 0.85;
+  return (
+    <div style={{
+      width: size, height: size,
+      background: 'oklch(0.14 0.012 60)',
+      display: 'grid',
+      gridTemplateColumns: `repeat(8, ${cell}px)`,
+      gridTemplateRows:    `repeat(8, ${cell}px)`,
+    }}>
+      {V_PATTERN.flat().map((on, i) => (
+        <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{
+            width: dot, height: dot, borderRadius: '50%',
+            background: on ? 'var(--accent)' : 'transparent',
+          }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── iOS app icon (rounded square, slight glow for hardware feel) ─────────────
+function IOSIcon({ size = 180 }) {
+  const radius = size * 0.2237; // iOS continuous corner radius ≈ 22.37% of size
+  const cell = size / 11;        // 8 LEDs + ~1.5 padding each side
+  const dot  = cell * 0.78;
+  const padX = (size - cell * 8) / 2;
+  return (
+    <div style={{
+      width: size, height: size,
+      borderRadius: radius,
+      background: 'linear-gradient(160deg, oklch(0.20 0.014 60) 0%, oklch(0.12 0.010 60) 100%)',
+      padding: padX,
+      display: 'grid',
+      gridTemplateColumns: `repeat(8, ${cell}px)`,
+      gridTemplateRows:    `repeat(8, ${cell}px)`,
+      boxShadow: '0 8px 24px oklch(0 0 0 / 0.25)',
+    }}>
+      {V_PATTERN.flat().map((on, i) => (
+        <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{
+            width: dot, height: dot, borderRadius: '50%',
+            background: on ? 'var(--accent)' : 'oklch(0.20 0.010 60)',
+            boxShadow: on ? `0 0 ${Math.round(dot * 0.45)}px var(--accent)` : 'inset 0 0 0 1px oklch(0.26 0.010 60)',
+          }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Caption({ children }) {
+  return (
+    <div style={{
+      fontFamily: 'Space Mono', fontSize: 10, letterSpacing: '0.14em',
+      color: 'var(--ink-dim)', textTransform: 'uppercase',
+      marginTop: 10,
+    }}>{children}</div>
+  );
+}
+
+function App() {
+  return (
+    <div style={{ minHeight: '100vh', padding: '48px 56px 80px' }}>
+      {/* Page header */}
+      <header style={{ marginBottom: 48, paddingBottom: 24, borderBottom: '1px solid var(--rule)' }}>
+        <div style={{ fontFamily: 'Space Mono', fontSize: 10, letterSpacing: '0.18em', color: 'var(--ink-dim)', textTransform: 'uppercase', marginBottom: 8 }}>
+          Brand · Logo
+        </div>
+        <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.02em' }}>Volterra Air — Pixel V</div>
+        <div style={{ marginTop: 10, fontFamily: 'Space Mono', fontSize: 12, color: 'var(--ink-mid)', maxWidth: 720, lineHeight: 1.6 }}>
+          The capital "V" rendered as an 8×8 LED grid — the same matrix the device uses on its hardware. The mark scales from a 16px favicon to a hi-res application image without redrawing the geometry.
+        </div>
+      </header>
+
+      {/* Hi-res primary */}
+      <div style={{ marginBottom: 64 }}>
+        <Section
+          title="Primary · Hi-res"
+          sub="640×640 — the icon mark on its own. Use for product imagery, splash screens, marketing."
+          w={760} h={760}
+          bg="oklch(0.99 0.004 80)"
+        >
+          <PixelV cell={64} dot={48} gap={6} pad={28} surface={true} glow={true} />
+        </Section>
+        <Caption>cell 64 · dot 48 · gap 6 · pad 28 · surface on · glow on</Caption>
+      </div>
+
+      {/* Variant row: hi-res on dark, plus monochrome */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 32, marginBottom: 64 }}>
+        <div>
+          <Section
+            title="Hi-res · Dark surface"
+            sub="On product or web hero. The LED metaphor reads strongest on dark."
+            w="100%" h={520}
+            bg="oklch(0.14 0.012 60)"
+          >
+            <PixelV cell={42} dot={32} gap={4} pad={20} surface={false} glow={true} />
+          </Section>
+        </div>
+        <div>
+          <Section
+            title="Monochrome · ink-on-bg"
+            sub="No accent. For print, embossing, single-color contexts."
+            w="100%" h={520}
+          >
+            <PixelV
+              cell={42} dot={32} gap={4} pad={20}
+              surface={false} glow={false}
+              onColor="var(--ink)"
+              offColor="transparent"
+            />
+          </Section>
+        </div>
+      </div>
+
+      {/* Banner (wordmark) */}
+      <div style={{ marginBottom: 64 }}>
+        <Section
+          title="Wordmark Banner"
+          sub="Mark + name. Use in app headers, footers, document mastheads."
+          w={920} h={220}
+        >
+          <WordmarkBanner dark={false} />
+        </Section>
+        <Caption>Mark height 200px · Wordmark Space Grotesk 700 · 0.18em tracking · Tagline mono 0.36em</Caption>
+      </div>
+
+      {/* Banner — dark */}
+      <div style={{ marginBottom: 64 }}>
+        <Section
+          title="Wordmark Banner · Dark"
+          sub="Same composition on a dark surface."
+          w={920} h={220}
+          bg="oklch(0.14 0.012 60)"
+        >
+          <WordmarkBanner dark={true} />
+        </Section>
+      </div>
+
+      {/* Small marks: favicon + iOS */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 32, marginBottom: 32 }}>
+        <div>
+          <Section
+            title="Favicon"
+            sub="Tightly packed 8×8 — fills the square edge to edge. Renders cleanly down to 16px."
+            w="100%" h={420}
+            bg="oklch(0.99 0.004 80)"
+          >
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 32 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                <Favicon size={192} />
+                <div style={{ fontFamily: 'Space Mono', fontSize: 10, color: 'var(--ink-dim)', letterSpacing: '0.14em' }}>192</div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                <Favicon size={64} />
+                <div style={{ fontFamily: 'Space Mono', fontSize: 10, color: 'var(--ink-dim)', letterSpacing: '0.14em' }}>64</div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                <Favicon size={32} />
+                <div style={{ fontFamily: 'Space Mono', fontSize: 10, color: 'var(--ink-dim)', letterSpacing: '0.14em' }}>32</div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                <Favicon size={16} />
+                <div style={{ fontFamily: 'Space Mono', fontSize: 10, color: 'var(--ink-dim)', letterSpacing: '0.14em' }}>16</div>
+              </div>
+            </div>
+          </Section>
+        </div>
+
+        <div>
+          <Section
+            title="iOS App Icon"
+            sub="1024×1024 (shown 192). Continuous-corner squircle (22.37% radius), subtle dark gradient, glowing LEDs."
+            w="100%" h={420}
+            bg="oklch(0.99 0.004 80)"
+          >
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 32 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                <IOSIcon size={240} />
+                <div style={{ fontFamily: 'Space Mono', fontSize: 10, color: 'var(--ink-dim)', letterSpacing: '0.14em' }}>1024</div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                <IOSIcon size={120} />
+                <div style={{ fontFamily: 'Space Mono', fontSize: 10, color: 'var(--ink-dim)', letterSpacing: '0.14em' }}>180</div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                <IOSIcon size={80} />
+                <div style={{ fontFamily: 'Space Mono', fontSize: 10, color: 'var(--ink-dim)', letterSpacing: '0.14em' }}>120</div>
+              </div>
+            </div>
+          </Section>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <footer style={{ marginTop: 64, paddingTop: 24, borderTop: '1px solid var(--rule)', fontFamily: 'Space Mono', fontSize: 10, letterSpacing: '0.14em', color: 'var(--ink-dim)', textTransform: 'uppercase' }}>
+        Volterra Air · Pixel V · 8×8
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# METABEGIN
+# X-Env-Layer-Name: volterra-update
+# X-Env-Layer-Category: app
+# X-Env-Layer-Desc: Signed A/B system updates with RAUC
+# X-Env-Layer-Version: 1.0.0
+# X-Env-Layer-Requires: volterra-platform
+#
+# X-Env-VarPrefix: volterraupdate
+#
+# X-Env-Var-version:
+# X-Env-Var-version-Desc: Semantic version of the image, older bundles are refused
+# X-Env-Var-version-Required: y
+# X-Env-Var-version-Valid: regex:^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$
+# X-Env-Var-version-Set: n
+#
+# X-Env-Var-assets: ${DIRECTORY}/volterra-update.d
+# X-Env-Var-assets-Desc: Directory with system.conf.in
+# X-Env-Var-assets-Required: n
+# X-Env-Var-assets-Valid: dir
+# X-Env-Var-assets-Set: force
+# METAEND
+---
+mmdebstrap:
+  packages:
+    - rauc
+    - rauc-service
+  customize-hooks:
+    - |-
+      set -eu
+      if [ ! -s "$1/etc/rauc/keyring.crt" ]; then
+        echo "error: no update certificate in the image, see image/README.md" >&2
+        exit 1
+      fi
+      sed "s|@VERSION@|$IGconf_volterraupdate_version|" \
+        "$IGconf_volterraupdate_assets/system.conf.in" >"$1/etc/rauc/system.conf"
+      install -d -m 755 "$1/usr/share/volterra"
+      echo "$IGconf_volterraupdate_version" >"$1/usr/share/volterra/version"

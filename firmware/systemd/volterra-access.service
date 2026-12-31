@@ -1,0 +1,24 @@
+[Unit]
+Description=Volterra Air SSH Account Setup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/volterra/access @SETUP_DIR@/access-request
+# also covers a helper that was killed
+ExecStopPost=/bin/rm -f @SETUP_DIR@/access-request
+TimeoutStartSec=20
+UMask=0077
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER CAP_FSETID CAP_AUDIT_WRITE
+NoNewPrivileges=yes
+# /etc and /home must stay writable for the account
+ProtectSystem=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+SystemCallArchitectures=native

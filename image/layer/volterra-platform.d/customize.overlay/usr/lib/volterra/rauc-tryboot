@@ -1,0 +1,126 @@
+#!/bin/sh
+# RAUC custom bootloader backend for Raspberry Pi tryboot, slots are named a and b
+set -eu
+
+AUTOBOOT="${VOLTERRA_AUTOBOOT:-/bootfs/autoboot.txt}"
+BOOTLOADER_DT="${VOLTERRA_BOOTLOADER_DT:-/proc/device-tree/chosen/bootloader}"
+PARTLABEL_DIR="${VOLTERRA_PARTLABEL_DIR:-/dev/disk/by-partlabel}"
+
+fail() {
+  echo "rauc-tryboot: $1" >&2
+  exit 1
+}
+
+# Prints the partition number of the boot partition of slot $1
+slot_partition() {
+  case "$1" in
+    a | b)
+      ;;
+    *)
+      fail "unknown slot '$1'"
+      ;;
+  esac
+  device="$(readlink -f "$PARTLABEL_DIR/boot_$1")"
+  number="$(echo "$device" | sed -n 's/^.*[^0-9]\([0-9]\{1,\}\)$/\1/p')"
+  if [ -z "$number" ]; then
+    fail "no partition number in '$device'"
+  fi
+  echo "$number"
+}
+
+# Prints the slot whose boot partition has the number $1
+partition_slot() {
+  for slot in a b; do
+    candidate="$(slot_partition "$slot")"
+    if [ "$candidate" = "$1" ]; then
+      echo "$slot"
+      return 0
+    fi
+  done
+  fail "partition '$1' belongs to no slot"
+}
+
+# Prints boot_partition from the section $1 of autoboot.txt
+configured_partition() {
+  number="$(sed -n "/^\[$1\]/,/^\[/s/^boot_partition=\([0-9]\{1,\}\)[[:space:]]*$/\1/p" "$AUTOBOOT" | tail -n 1)"
+  if [ -z "$number" ]; then
+    fail "no boot_partition in [$1] of $AUTOBOOT"
+  fi
+  echo "$number"
+}
+
+# Prints the slot the firmware booted, the device tree value is a big-endian 32-bit integer
+current_slot() {
+  hex="$(od -v -An -t x1 "$BOOTLOADER_DT/partition" | tr -d ' \n')"
+  if [ -z "$hex" ]; then
+    fail "cannot read $BOOTLOADER_DT/partition"
+  fi
+  partition_slot "$(printf '%d' "0x$hex")"
+}
+
+# Makes slot $1 the default and the other one the tryboot target
+write_default() {
+  if [ "$1" = a ]; then
+    other=b
+  else
+    other=a
+  fi
+  default_partition="$(slot_partition "$1")"
+  tryboot_partition="$(slot_partition "$other")"
+  # the rename must not expose a half-written file, FAT has no journal
+  tmp="$AUTOBOOT.new"
+  {
+    echo '[all]'
+    echo 'tryboot_a_b=1'
+    echo "boot_partition=$default_partition"
+    echo '[tryboot]'
+    echo "boot_partition=$tryboot_partition"
+  } >"$tmp"
+  sync "$tmp"
+  mv "$tmp" "$AUTOBOOT"
+  sync "$(dirname "$AUTOBOOT")"
+}
+
+confirm() {
+  current="$(current_slot)"
+  if [ "$1" != "$current" ]; then
+    fail "slot '$1' is not running, only a booted slot can become the default"
+  fi
+  # an unreadable autoboot.txt counts as different, confirming the running slot repairs it
+  configured="$(configured_partition all)" || configured=""
+  running="$(slot_partition "$1")"
+  if [ "$configured" != "$running" ]; then
+    write_default "$1"
+  fi
+}
+
+case "${1:-}" in
+  get-primary)
+    configured="$(configured_partition all)"
+    partition_slot "$configured"
+    ;;
+  get-current)
+    current_slot
+    ;;
+  set-primary)
+    confirm "${2:-}"
+    ;;
+  get-state)
+    wanted="$(slot_partition "${2:-}")"
+    configured="$(configured_partition all)"
+    if [ "$wanted" = "$configured" ]; then
+      echo good
+    else
+      echo bad
+    fi
+    ;;
+  set-state)
+    slot_partition "${2:-}" >/dev/null
+    if [ "${3:-}" = good ]; then
+      confirm "$2"
+    fi
+    ;;
+  *)
+    fail "unknown command '${1:-}'"
+    ;;
+esac

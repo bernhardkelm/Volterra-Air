@@ -1,0 +1,23 @@
+{
+  "imager": {
+    "devices": [
+      {
+        "name": "Raspberry Pi 4",
+        "description": "Raspberry Pi 4 Model B",
+        "icon": "https://downloads.raspberrypi.com/imager/icons/RPi_4.png",
+        "tags": ["pi4-64bit"],
+        "matching_type": "exclusive",
+        "default": true
+      }
+    ]
+  },
+  "os_list": [
+    {
+      "name": "Volterra Air",
+      "description": "AirPlay controller for a turntable. User, Wi-Fi and SSH are optional. The user name must not be volterra.",
+      "icon": "https://downloads.raspberrypi.com/imager/icons/RPi_4.png",
+      "init_format": "rpi-preseed",
+      "devices": ["pi4-64bit"]
+    }
+  ]
+}

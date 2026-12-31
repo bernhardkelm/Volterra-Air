@@ -1,0 +1,44 @@
+# METABEGIN
+# X-Env-Layer-Name: volterra-app
+# X-Env-Layer-Category: app
+# X-Env-Layer-Desc: Volterra server, web UI and OwnTone
+# X-Env-Layer-Version: 1.0.0
+# X-Env-Layer-Requires: volterra-platform,openssh-server,rpi-preseed
+#
+# X-Env-VarPrefix: volterra
+#
+# X-Env-Var-rootfs: ${DIRECTORY}/../app/out/rootfs.tar
+# X-Env-Var-rootfs-Desc: Root file system overlay written by image/app/build.sh
+# X-Env-Var-rootfs-Required: n
+# X-Env-Var-rootfs-Valid: file-nzero
+# X-Env-Var-rootfs-Set: y
+#
+# X-Env-Var-setup_code: random
+# X-Env-Var-setup_code-Desc: Code of the setup hotspot, 8 digits for tests without matrices
+# X-Env-Var-setup_code-Required: n
+# X-Env-Var-setup_code-Valid: regex:^(random|[0-9]{8})$
+# X-Env-Var-setup_code-Set: y
+# METAEND
+---
+mmdebstrap:
+  packages:
+    - sudo
+    - iw
+    - nftables
+  customize-hooks:
+    - |-
+      set -eu
+      chroot "$1" useradd --system --user-group --no-create-home \
+        --home-dir /var/lib/volterra --shell /usr/sbin/nologin volterra
+      # keeps the owner and mode Debian gave /etc/polkit-1/rules.d
+      tar --no-overwrite-dir -xf "$IGconf_volterra_rootfs" -C "$1"
+      chroot "$1" install -d -m 750 -o volterra -g volterra /var/lib/volterra
+      chroot "$1" install -d -m 755 /var/lib/volterra-access
+      systemctl --root="$1" mask apt-daily.timer apt-daily-upgrade.timer
+    - |-
+      set -eu
+      if [ "$IGconf_volterra_setup_code" != random ]; then
+        printf '[Service]\nEnvironment=VOLTERRA_SETUP_CODE=%s\n' "$IGconf_volterra_setup_code" \
+          >"$1/etc/systemd/system/volterra-core.service.d/setup-code.conf"
+      fi
+    - $BDEBSTRAP_HOOKS/enable-units "$1" volterra-core.service volterra-core.socket volterra-wifi-country.service owntone

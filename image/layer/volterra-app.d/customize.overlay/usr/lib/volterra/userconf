@@ -1,0 +1,20 @@
+#!/bin/sh
+# usage: userconf <current name> <new name> [password hash], called by rpi-preseed
+set -eu
+
+current="$1"
+new="$2"
+hash="${3:-}"
+
+if [ "$current" != "$new" ]; then
+  if getent passwd "$new" >/dev/null || getent group "$new" >/dev/null; then
+    echo "userconf: the name '$new' is already used by the system, choose another user name" >&2
+    exit 1
+  fi
+  usermod --login "$new" --home "/home/$new" --move-home "$current"
+  groupmod --new-name "$new" "$current"
+fi
+
+if [ -n "$hash" ]; then
+  printf '%s:%s\n' "$new" "$hash" | chpasswd --encrypted
+fi
