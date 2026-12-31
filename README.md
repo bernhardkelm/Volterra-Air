@@ -90,7 +90,11 @@ A matrix shows an animation while its zone plays, a bar while the volume changes
 
 ## Updates
 
-The ready-made image updates itself in **Settings → Software**. It asks GitHub for a new version once a day, at midnight or soon after the next start, and the web UI then shows a notice. **Check Every Night** turns that off. Nothing is installed without you.
+The ready-made image updates itself in **Settings → Software**. It asks GitHub for a new version once a day, at 4:00 or soon after the next start, and the web UI then shows a notice.
+
+**Automatic Updates at 4:00** is on by default. The device then also installs the new version and restarts into it, but only while the main switch is off. While music can play, it waits for the next night. With automatic updates turned off, it only looks for updates when you ask.
+
+To update right away:
 
 1. **Check for Updates** looks for a newer version.
 2. **Install** downloads it and installs it next to the running system. Music keeps playing.

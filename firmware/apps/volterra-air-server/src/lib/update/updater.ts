@@ -22,7 +22,7 @@ interface UpdaterDeps {
 }
 
 /**
- * Finds new versions, installs and starts them on request. Emits `change` with the new status.
+ * Finds, installs and starts new versions, see auto-update.ts for doing that by itself. Emits `change` with the new status.
  * The new version is confirmed by volterra-update-check.service, not by the server itself.
  */
 export class Updater extends EventEmitter {
@@ -128,7 +128,7 @@ export class Updater extends EventEmitter {
       this.enter('idle');
       return true;
     } catch (err: unknown) {
-      console.warn('Update: daily check failed:', err);
+      console.warn('Update: background check failed:', err);
       return false;
     }
   }

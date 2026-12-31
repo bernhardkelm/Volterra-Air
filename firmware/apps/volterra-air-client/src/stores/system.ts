@@ -21,8 +21,8 @@ export const useSystemStore = defineStore('system', () => {
     connection.appState ? (connection.appState.ledBrightness ?? 15) : null,
   );
 
-  /** Whether the device looks for updates by itself once a day */
-  const dailyUpdateCheck = computed(() => connection.appState?.dailyUpdateCheck ?? true);
+  /** Whether the device installs updates by itself at night */
+  const autoUpdate = computed(() => connection.appState?.autoUpdate ?? true);
   /** Whether test versions are offered as updates too */
   const testVersions = computed(() => connection.appState?.testVersions ?? false);
 
@@ -49,13 +49,13 @@ export const useSystemStore = defineStore('system', () => {
   }
 
   /**
-   * Sets whether the device looks for updates by itself once a day.
+   * Sets whether the device installs updates by itself at night.
    *
-   * @param {boolean} enabled - False to only look on request
+   * @param {boolean} enabled - False to only update on request
    * @returns {Promise<void>} - Resolves once the operation has finished
    */
-  async function setDailyUpdateCheck(enabled: boolean): Promise<void> {
-    await connection.apiState('/settings/daily-update-check', { method: 'PUT', body: { enabled } });
+  async function setAutoUpdate(enabled: boolean): Promise<void> {
+    await connection.apiState('/settings/auto-update', { method: 'PUT', body: { enabled } });
   }
 
   /**
@@ -125,11 +125,11 @@ export const useSystemStore = defineStore('system', () => {
     status,
     isReloadingSpeakers,
     ledBrightness,
-    dailyUpdateCheck,
+    autoUpdate,
     testVersions,
     applyStatus,
     setLedBrightness,
-    setDailyUpdateCheck,
+    setAutoUpdate,
     setTestVersions,
     resetSettings,
     reloadSpeakers,

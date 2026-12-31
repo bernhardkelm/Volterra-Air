@@ -24,13 +24,13 @@ export function createSettingsRouter(state: StateManager, updater: Updater | nul
     res.json(state.getState());
   });
 
-  router.put('/settings/daily-update-check', (req: Request, res: Response) => {
+  router.put('/settings/auto-update', (req: Request, res: Response) => {
     const { enabled } = bodyOf(req);
     if (typeof enabled !== 'boolean') {
       res.status(400).json({ error: 'enabled must be a boolean' });
       return;
     }
-    state.setDailyUpdateCheck(enabled);
+    state.setAutoUpdate(enabled);
     res.json(state.getState());
   });
 

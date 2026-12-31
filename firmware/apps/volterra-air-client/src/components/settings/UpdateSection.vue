@@ -52,13 +52,13 @@ function restart(): void {
 }
 
 /**
- * Turns the daily check on or off.
+ * Turns automatic updates on or off.
  *
  * @param {boolean} enabled - New position of the switch
  * @returns {void}
  */
-function setDailyCheck(enabled: boolean): void {
-  systemStore.setDailyUpdateCheck(enabled).catch(connection.reportError);
+function setAutoUpdate(enabled: boolean): void {
+  systemStore.setAutoUpdate(enabled).catch(connection.reportError);
 }
 </script>
 
@@ -90,11 +90,11 @@ function setDailyCheck(enabled: boolean): void {
         <a :href="status.available?.notesUrl" target="_blank" rel="noopener">What is new</a>
       </p>
     </div>
-    <SettingsRow label="Check Every Night">
+    <SettingsRow label="Automatic Updates at 4:00">
       <VAToggle
-        :model-value="systemStore.dailyUpdateCheck"
-        label="Check for updates every night"
-        @update:model-value="setDailyCheck"
+        :model-value="systemStore.autoUpdate"
+        label="Automatic updates at 4:00"
+        @update:model-value="setAutoUpdate"
       />
     </SettingsRow>
   </section>

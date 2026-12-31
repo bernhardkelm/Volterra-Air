@@ -262,15 +262,15 @@ export class StateManager extends EventEmitter {
   }
 
   /**
-   * Sets whether the device looks for updates by itself once a day.
-   * @param {boolean} enabled - False to only look on request
+   * Sets whether the device installs updates by itself at night.
+   * @param {boolean} enabled - False to only update on request
    * @returns {void}
    */
-  setDailyUpdateCheck(enabled: boolean): void {
-    if (this.state.dailyUpdateCheck === enabled) {
+  setAutoUpdate(enabled: boolean): void {
+    if (this.state.autoUpdate === enabled) {
       return;
     }
-    this.state.dailyUpdateCheck = enabled;
+    this.state.autoUpdate = enabled;
     this.commit();
   }
 
