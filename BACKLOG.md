@@ -1,70 +1,21 @@
 # Backlog
 
-Feature ideas for Volterra Air, roughly ordered by how well they fit a headless line-in box.
-Specifics marked *unverified* still need checking against the code or Apple's current terms
-before building on them.
-
----
-
 ## Open work
 
-- **Updates from the web UI.** Check for a new version, install it and show the progress. After the
-  restart the device checks itself and confirms the update, or returns to the old version. Until
-  then updates are [installed by hand](image/README.md#install-an-update).
-- **Ready-made downloads** of image and updates, built on GitHub.
-- **Wi-Fi after a router restart.** After a failed login at a bad moment, NetworkManager can stay
-  offline and needs a retry.
-- **Tests with the real board:** bounce of the knobs, long press, random setup code on the matrices,
-  fit of the case.
+- **Wi-Fi after a router restart.** When a login fails while the router starts, NetworkManager can stay offline. The device needs its own retry.
+- **Tests with the real board.** Bounce of the knobs, long press, the random setup code on the matrices and the fit of the case.
+- **Updates without internet.** Settings only installs updates it downloads from GitHub. Uploading an update file in the web UI would replace the [installation over SSH](image/README.md#install-an-update-by-hand).
 
----
+## Ideas
 
-## 1. Record recognition + "Now Playing" on iPhone and HomePods
+Nothing here is promised.
 
-The most fun one. Identify the record that is spinning and show it everywhere AirPlay shows metadata.
-
-- **Recognition.** The turntable audio already reaches the Pi via `arecord`, so a short clip can be
-  fingerprinted every so often.
-  - ShazamKit (Apple's recognition SDK) runs on iOS/macOS/Android, **not Linux**. Options:
-    - a small companion iOS app (see idea 3), or
-    - on the Pi: Chromaprint/AcoustID + MusicBrainz. Works well for albums.
-- **Metadata.** The Apple Music API is plain REST that the Pi can call directly (needs the developer
-  account). It gives cover art, album, year and track list.
-- **Display.** **Verified in the OwnTone 29.3 source** (`src/inputs/pipe.c`): for a pipe input,
-  OwnTone also reads a companion FIFO named `<pipe>.metadata` (here:
-  `turntable.pipe.metadata`) in the Shairport Sync metadata format: title, artist, album, progress,
-  volume and artwork (picture). Writing to it should put the current record in Control Center, on
-  the HomePod and on the lock screen. Exact field codes still need checking (`minm`/`asar`/`asal`/`PICT`).
-- **Extras.**
-  - Scrobble vinyl to Last.fm. The current OwnTone build already includes LastFM
-    (`/api/config` → `buildoptions`).
-  - A "listening history" page in the web UI.
-
-## 2. Home app integration (HomeKit or Matter)
-
-- Expose Volterra as an accessory: master on/off, a volume per zone, maybe "zone on" switches.
-- Implementation: HAP-NodeJS (the library behind Homebridge) inside the Node server, or as a Matter
-  device. Neither needs the developer account; Apple's MFi program only matters for selling
-  certified hardware *(unverified: confirm current terms)*.
-- What you get: Siri ("Hey Siri, turn on the turntable in the kitchen"), automations ("when I get
-  home…"), and control from the Home app.
-- Fits the "no app" philosophy, since the Home app is already on the phone.
-
-## 3. Companion iOS app
-
-This is where the developer account really pays off.
-
-- **Live Activity / Dynamic Island:** "Now spinning: Side A, Track 3" plus active zones, pushed from
-  the Pi via APNs.
-- **Widgets and App Intents / Shortcuts:** e.g. "Start vinyl in Living Room".
-- **NFC tag in the case:** tap the phone to open the controls (App Clip), or tap a record sleeve to
-  start a zone preset.
-- **ShazamKit on the phone:** solves the recognition-on-Linux problem from idea 1.
-
-## 4. Smaller touches
-
-- **Auto-start / auto-stop:** detect the needle drop (an audio level threshold on the capture) and
-  switch master on automatically. Switch off after N minutes of silence (side finished).
-- **Side-end reminder:** a push notification ("Side A is done") when silence is detected.
-- **Album art:** show it in the web UI from the Apple Music API. A crude version could even become a
-  colour-free "mood" animation on the 8×8 LEDs.
+- **Record recognition.** Identify the record from short clips of the audio input. ShazamKit does not run on Linux, Chromaprint/AcoustID with MusicBrainz works on the Pi for albums.
+- **Now playing on speakers and phones.** Pass title, artist, album and artwork on to the speakers. OwnTone reads them from a second FIFO next to the audio pipe, `turntable.pipe.metadata`, as XML items in the Shairport Sync format: `minm` title, `asar` artist, `asal` album, `PICT` artwork as JPEG or PNG (`src/inputs/pipe.c` in OwnTone 29.4). Not tried with a speaker yet.
+- **Covers and track lists.** Show them in the web UI. The Apple Music API has both but needs a paid Apple developer account.
+- **Listening history.** A page with the recognized records, optionally sent to Last.fm. The Last.fm support in OwnTone skips everything without a track length, so the server has to send them itself.
+- **Apple Home or Matter.** Offer the main switch and the zones as accessories, for Siri and automations. HAP-NodeJS could run inside the server.
+- **iOS app.** Widgets, shortcuts, a Live Activity and recognition with ShazamKit on the phone. Needs a paid Apple developer account.
+- **NFC tags.** Open the controls or start a zone by holding a phone to the case or a record sleeve.
+- **Automatic on and off.** Switch on when the needle touches the record and off after some minutes of silence, both based on the level of the audio input.
+- **Reminder at the end of a side.** A notification when the input goes silent.

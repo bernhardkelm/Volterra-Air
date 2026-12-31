@@ -14,6 +14,7 @@ Volterra Air is in early testing and changes a lot. Please open an issue before 
 | `firmware/hardware-tests/` | Scripts for checking the wiring |
 | `image/` | System image and update files |
 | `scripts/` | Behind `make install` and `make dev` |
+| `.github/workflows/` | Checks and releases on GitHub |
 | `hardware/` | Main board and case |
 
 `firmware/` is an npm workspace, run all npm commands there.
@@ -38,6 +39,14 @@ VOLTERRA_WIFI_SETUP=fake DISABLE_HARDWARE=true npm run -w volterra-air-server st
 ```
 
 The passwords `wrongpassword`, `notfound`, `noaddress`, `timeout1` and `failed12` fail with that reason, all others connect.
+
+To click through an update without a Pi, open **Settings → Software** on `http://localhost:5173` after:
+
+```bash
+VOLTERRA_UPDATES=fake DISABLE_HARDWARE=true npm run start:dev
+```
+
+It always finds version 99.0.0, and "Restart Now" does nothing. Restart the server afterwards to see the message for a failed update.
 
 ## Development on the Pi
 
@@ -64,7 +73,11 @@ npm run -w volterra-air-client lint
 npm run -w volterra-air-client build      # includes the type check
 ```
 
-`npm run -w <package> format` formats the code of server and web UI. There are no automated tests yet, so say in the pull request what you tried and on which hardware.
+`npm run -w <package> format` formats the code of server and web UI. GitHub runs these checks on every push and pull request, plus the formatting and `shellcheck` for the shell scripts. There are no automated tests yet, so say in the pull request what you tried and on which hardware.
+
+## Releases
+
+Raise `image/VERSION` in the pull request. After the merge into `main`, GitHub builds and publishes that version. A suffix such as `0.3.0-rc.1` publishes a pre-release from any branch. Details are in [image/README.md](image/README.md#releases).
 
 ## Rules
 

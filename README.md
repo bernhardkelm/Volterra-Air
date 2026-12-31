@@ -38,21 +38,18 @@ There are two ways to run Volterra Air:
 | Includes | Volterra, OwnTone, HiFiBerry and I2C settings | Everything is installed step by step |
 | Web UI | `http://volterra.local` | `http://volterra.local:3000` |
 
-For the image you need [Raspberry Pi Imager](https://www.raspberrypi.com/software/) 2.0.11 or newer. There are no downloads yet, so you build it yourself.
+For the image you need [Raspberry Pi Imager](https://www.raspberrypi.com/software/) 2.0.11 or newer.
 
-1. Build the image on an arm64 machine with Docker, for example a Mac with Apple Silicon. The first build needs an [update certificate](image/README.md#update-certificate).
-
-   ```bash
-   image/build.sh volterra
-   ```
-
-2. Open `image/out/volterra.rpi-imager-manifest` with Imager and choose "Volterra Air".
+1. Download the file ending in `.rpi-imager-manifest` from the [releases page](https://github.com/bernhardkelm/Volterra-Air/releases).
+2. Open it with Imager and choose "Volterra Air". Imager downloads the image itself.
 3. Set Wi-Fi, host name and an SSH user if you want them, all of them are optional. The user name must not be `volterra`. [More about these settings](image/README.md#flash)
 4. Flash the card, start the Pi and open `http://volterra.local`.
 
+You can also [build the image yourself](image/README.md#build). It then only accepts updates signed with your own key.
+
 ### Wi-Fi setup
 
-Without Ethernet and without a saved network, the device opens the Wi-Fi `Volterra Setup` after the start. An 8-digit code scrolls across the matrices.
+Without Ethernet and without a saved network, the device opens the Wi-Fi `Volterra Setup` after the start. An 8-digit code scrolls across the matrices. It is shown nowhere else, so without matrices use Ethernet or set the Wi-Fi in Imager.
 
 1. Join `Volterra Setup` with a phone, the code is the password. The setup page opens by itself, otherwise open `http://10.42.0.1`.
 2. Choose the network, then enter its password and check the country on the next screen. "SSH login" there is optional, it creates an account with administrator rights.
@@ -90,6 +87,18 @@ A matrix shows an animation while its zone plays, a bar while the volume changes
 | Reset | Deletes zones, icons, hidden speakers, volumes and brightness, then opens the zone setup. Wi-Fi and your own animations stay |
 | Advanced → Audio Server and Discovery | Restarts OwnTone and searches for speakers again, takes about 16 seconds |
 
+## Updates
+
+The ready-made image updates itself in **Settings → Software**. It only contacts GitHub when you press a button there.
+
+1. **Check for Updates** looks for a newer version.
+2. **Install** downloads it and installs it next to the running system. Music keeps playing.
+3. **Restart Now** starts the new version, the music stops for a few minutes. Any other restart stays on the old version.
+
+After the restart the device checks itself. If the new version does not work, it returns to the old one and Settings says so. Zones and your own animations stay in both cases.
+
+An update replaces the whole system, including Debian and OwnTone. There is no fixed schedule: new images come with normal releases, plus an extra one for a serious security hole.
+
 ## Speakers
 
 - **HomePod stereo pairs** appear as two speakers. Put both into the zone, they split the stereo signal themselves.
@@ -105,7 +114,7 @@ Volterra Air is made for a trusted home network. **The web UI and the API have n
 - **Wi-Fi and SSH** can only be changed in setup mode, holding the knob on the device replaces a login. While setup mode is active, every client that reaches the device can use the setup page.
 - **SSH** is off until you enable it in Imager or in the Wi-Fi setup. Root cannot log in.
 - **OwnTone** answers only requests from the device itself.
-- **Updates** of the image are signed, a device refuses files with another signature and older versions.
+- **Updates** must be signed, and a device refuses versions older than its own. There is no login, so everyone in your network can start one.
 
 The last four describe the ready-made image. For the manual setup see [Security of the manual setup](docs/manual-setup.md#security).
 
@@ -116,7 +125,7 @@ The last four describe the ready-made image. For the manual setup see [Security 
 | [docs/hardware.md](docs/hardware.md) | Main board, case, wiring, hardware tests |
 | [docs/manual-setup.md](docs/manual-setup.md) | Raspberry Pi OS, OwnTone, audio input and service, step by step |
 | [docs/configuration.md](docs/configuration.md) | Environment variables, data files, API |
-| [image/README.md](image/README.md) | Building the image, updates, partitions |
+| [image/README.md](image/README.md) | Building the image, releases, updates by hand, partitions |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development setup and rules |
 | [BACKLOG.md](BACKLOG.md) | Ideas and open work |
 

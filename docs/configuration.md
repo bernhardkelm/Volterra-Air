@@ -21,6 +21,7 @@ The defaults are in `.env` in the root of the repository. It is part of Git and 
 | `VOLTERRA_WIFI_SETUP` | empty | `networkmanager` in the image, `fake` for development, empty turns the Wi-Fi setup off |
 | `VOLTERRA_SETUP_CODE` | empty | Fixed 8-digit code for the setup hotspot, only for tests. Empty means a new random code each time |
 | `VOLTERRA_SETUP_DIR` | system temp directory | Private directory in memory for passing passwords to `nmcli` and the SSH helper, set in the image |
+| `VOLTERRA_UPDATES` | empty | Address of GitHub's release list in the image, `fake` for development, empty turns updates off. The address is set in `firmware/systemd/volterra-core-image.conf`, a fork changes it there |
 
 The web UI only sees variables that start with `VITE_`, as `import.meta.env.VITE_NAME`.
 
@@ -32,8 +33,12 @@ The web UI only sees variables that start with `VITE_`, as `import.meta.env.VITE
 | `firmware/config/wifi-countries.txt` | Countries offered in the Wi-Fi setup | Yes |
 | `firmware/data/state.json` | Zones with their names, speakers and animations, volumes and on/off settings | No |
 | `firmware/data/custom-animations.json` | Your own animations | No |
+| `firmware/data/update-pending` | Installed update until the new version is confirmed. After a failed update it stays until the next installation | No |
+| `firmware/data/update/` | Download of an update, only during an installation | No |
 
-The data files are replaced in one step, so a power cut never leaves half a file. A file that cannot be read at startup is renamed to `<file>.corrupt-<timestamp>` and the server starts with defaults. A zone without a valid knob or name is dropped with a warning in the log.
+With `VOLTERRA_DATA_DIR`, the files from `firmware/data/` are in that directory, in the image `/var/lib/volterra`.
+
+The two JSON files in the data directory are replaced in one step, so a power cut never leaves half a file. A file that cannot be read at startup is renamed to `<file>.corrupt-<timestamp>` and the server starts with defaults. A zone without a valid knob or name is dropped with a warning in the log.
 
 ## API
 
@@ -65,6 +70,10 @@ All paths start with `/api`, requests and answers are JSON. Errors have the form
 | `POST /system/reload-speakers` | | Restarts OwnTone and searches for speakers again |
 | `POST /system/reboot`, `POST /system/shutdown` | | Restarts or powers off the Pi |
 | `GET /wifi`, `GET /wifi/setup`, `POST /wifi/setup/connect` | | Wi-Fi setup, only in the image |
+| `GET /update` | | Status of the updates: version, current step, progress, last error |
+| `POST /update/check` | | Asks GitHub for a newer version |
+| `POST /update/install` | | Downloads and installs the version that was found |
+| `POST /update/restart` | | Restarts into the installed version |
 
 `:knob` is 1 to 3. The speaker IDs come from OwnTone:
 
@@ -81,7 +90,9 @@ curl -X PUT http://localhost:3000/api/zones -H 'Content-Type: application/json' 
 
 A knob that already has a zone keeps its volume, on/off setting and playing animation. A speaker belongs to one zone at most and cannot be hidden at the same time. A request holds at most 64 speakers, and at most 64 can be hidden.
 
-The WebSocket at `/ws` sends the state, speakers, status and animations whenever they change. It also accepts volume and on/off messages. The message types are in `firmware/packages/types/src/zone.ts`.
+The three update requests answer right away with the status, or with 409 when the step is not possible, for example when nothing was found or updates are off. The progress is in `GET /update` and in the WebSocket messages, the fields are in `firmware/packages/types/src/update.ts`.
+
+The WebSocket at `/ws` sends the state, speakers, status, update status and animations whenever they change. It also accepts volume and on/off messages. The message types are in `firmware/packages/types/src/zone.ts`.
 
 ### Access rules
 
