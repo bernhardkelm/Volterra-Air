@@ -382,6 +382,11 @@ const stopAutoUpdate =
         },
       });
 
+// broken on purpose, the update check has to refuse a server that keeps crashing
+setTimeout(() => {
+  process.exit(1);
+}, 30_000);
+
 let shuttingDown = false;
 
 /**
