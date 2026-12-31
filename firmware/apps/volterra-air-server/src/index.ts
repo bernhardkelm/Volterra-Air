@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import compression from 'compression';
-import type { AppState, HardwareStatus } from '@volterra/types';
+import type { AppState, HardwareStatus, UpdateStatus } from '@volterra/types';
 
 import { loadHardwareConfig } from './lib/config.js';
 import { StateManager } from './lib/state.js';
@@ -19,6 +19,8 @@ import { takeActivationFd } from './lib/socket-activation.js';
 import { MasterButton } from './lib/master-button.js';
 import { createWifiSetup } from './lib/wifi/create-setup.js';
 import { MatrixSetupDisplay } from './lib/wifi/setup-display.js';
+import { startAutoUpdate } from './lib/update/auto-update.js';
+import { createUpdater } from './lib/update/create-updater.js';
 import { createApiRouter } from './routes/index.js';
 import { buildHardwareStatus } from './routes/status.js';
 import { errorHandler, notFound } from './middleware/errors.js';
@@ -64,6 +66,10 @@ const zoneDisplays = new ZoneDisplays(matrix, animStore);
 const audioPipe = new AudioPipeManager();
 const setupDisplay = new MatrixSetupDisplay(matrix);
 const wifi = createWifiSetup(setupDisplay);
+const updater = createUpdater(
+  () => matrix.isAvailable(),
+  () => state.getState().testVersions,
+);
 const hardware = { matrix, encoder, ownToneWs, audioPipe };
 
 const app = express();
@@ -89,8 +95,9 @@ const {
   broadcastOutputs,
   broadcastStatus,
   broadcastAnimations,
+  broadcastUpdate,
   close: closeWs,
-} = attachWsServer(httpServer, state);
+} = attachWsServer(httpServer, state, () => updater?.getStatus() ?? null);
 
 animStore.on('change', () => {
   runSubscriber('animation broadcast', () => {
@@ -124,6 +131,7 @@ app.use(
     animStore,
     refreshOutputs: () => outputSync.refreshOutputs(),
     wifi,
+    updater,
   }),
 );
 // Unknown API paths 404 as JSON instead of falling through to the SPA's index.html
@@ -356,6 +364,23 @@ if (activationFd === null) {
 }
 
 wifi?.setup.start();
+updater?.on('change', (status: UpdateStatus) => {
+  runSubscriber('update broadcast', () => {
+    broadcastUpdate(status);
+  });
+});
+updater?.start();
+const stopAutoUpdate =
+  updater === null
+    ? null
+    : startAutoUpdate({
+        updater,
+        isEnabled: () => state.getState().autoUpdate,
+        isPlaying: () => {
+          const { masterEnabled, zones } = state.getState();
+          return masterEnabled && zones.some((zone) => zone.enabled);
+        },
+      });
 
 let shuttingDown = false;
 
@@ -378,6 +403,7 @@ async function shutdown(): Promise<void> {
   masterButton.dispose();
   clearInterval(pollTimer);
   clearInterval(statusTimer);
+  stopAutoUpdate?.();
   // Grace for an in-flight PUT runs during the flush and audio steps, deselect must come after it
   const syncStopped = outputSync.stop(SHUTDOWN_SYNC_STOP_MS);
   // Runs in parallel to the steps below, a leftover hotspot is removed at the next start

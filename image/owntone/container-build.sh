@@ -33,7 +33,7 @@ APT_OPTIONS=(
 )
 
 mkdir "owntone-$VERSION"
-cp -r /recipe/debian "owntone-$VERSION/debian"
+cp -R /recipe/debian "owntone-$VERSION/debian"
 cp /recipe/owntone.conf "owntone-$VERSION/debian/owntone.conf"
 
 apt-get "${APT_OPTIONS[@]}" -qq update

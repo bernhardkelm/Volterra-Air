@@ -15,4 +15,7 @@ podman unshare rm -rf "$BUILD_DIR"/chroot-* "$BUILD_DIR"/deploy-* "$BUILD_DIR"/i
   "$@"
 
 cp "$BUILD_DIR"/deploy-*/"$CONFIG.img.zst" /out/
+# contents of an update, see bundle/build.sh
+cp "$BUILD_DIR"/image-*/system.erofs "/out/$CONFIG.system.erofs"
+cp "$BUILD_DIR"/image-*/boot.vfat "/out/$CONFIG.boot.vfat"
 (cd "$BUILD_DIR"/image-*/ && stat -c %s "$CONFIG.img" && sha256sum "$CONFIG.img" | cut -d ' ' -f 1) >"/out/$CONFIG.raw"

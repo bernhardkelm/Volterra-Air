@@ -6,6 +6,7 @@ import type {
   AppState,
   HardwareStatus,
   OwnToneOutput,
+  UpdateStatus,
   WsServerMessage,
 } from '@volterra/types';
 import type { StateManager } from './state.js';
@@ -80,22 +81,26 @@ function handleClientMessage(state: StateManager, raw: string, ws: WebSocket): v
 
 /**
  * Attaches a WebSocket server to the existing HTTP server and wires all real-time messaging.
- * On each new connection: sends current state, cached outputs, and cached hardware status.
+ * On each new connection: sends current state, cached outputs, cached hardware status and the
+ * update status.
  * On state change: broadcasts the updated AppState to all open clients.
  * Dead connections are detected with a ping/pong heartbeat and terminated.
  * Client messages are rate limited per connection, excess messages are dropped.
- * Returns the output, status and animation broadcast functions plus a close function for shutdown.
+ * Returns the output, status, animation and update broadcast functions plus a close function for shutdown.
  * @param {Server} httpServer - The HTTP server to upgrade WebSocket connections on (/ws path)
  * @param {StateManager} state - Application state manager
- * @returns {{ broadcastOutputs: Function, broadcastStatus: Function, broadcastAnimations: Function, close: Function }} - Handles
+ * @param {() => UpdateStatus | null} getUpdateStatus - Returns null when updates are off
+ * @returns {{ broadcastOutputs: Function, broadcastStatus: Function, broadcastAnimations: Function, broadcastUpdate: Function, close: Function }} - Handles
  */
 export function attachWsServer(
   httpServer: Server,
   state: StateManager,
+  getUpdateStatus: () => UpdateStatus | null,
 ): {
   broadcastOutputs: (outputs: OwnToneOutput[]) => void;
   broadcastStatus: (status: HardwareStatus) => void;
   broadcastAnimations: (library: AnimationEntry[]) => void;
+  broadcastUpdate: (status: UpdateStatus) => void;
   close: () => void;
 } {
   const wss = new WebSocketServer({
@@ -158,6 +163,15 @@ export function attachWsServer(
     broadcast({ type: 'animations', payload: library });
   }
 
+  /**
+   * Pushes the update status to all open clients.
+   * @param {UpdateStatus} status - Current update status
+   * @returns {void}
+   */
+  function broadcastUpdate(status: UpdateStatus): void {
+    broadcast({ type: 'update', payload: status });
+  }
+
   wss.on('connection', (ws) => {
     alive.set(ws, true);
     ws.on('pong', () => {
@@ -173,6 +187,10 @@ export function attachWsServer(
     }
     if (cachedStatus !== null) {
       send(ws, { type: 'status', payload: cachedStatus });
+    }
+    const updateStatus = getUpdateStatus();
+    if (updateStatus !== null) {
+      send(ws, { type: 'update', payload: updateStatus });
     }
 
     const takeToken = createRateLimiter(RATE_LIMIT_PER_SECOND, RATE_LIMIT_BURST);
@@ -235,5 +253,5 @@ export function attachWsServer(
     wss.close();
   }
 
-  return { broadcastOutputs, broadcastStatus, broadcastAnimations, close };
+  return { broadcastOutputs, broadcastStatus, broadcastAnimations, broadcastUpdate, close };
 }

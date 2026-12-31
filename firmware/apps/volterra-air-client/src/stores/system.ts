@@ -21,6 +21,11 @@ export const useSystemStore = defineStore('system', () => {
     connection.appState ? (connection.appState.ledBrightness ?? 15) : null,
   );
 
+  /** Whether the device installs updates by itself at night */
+  const autoUpdate = computed(() => connection.appState?.autoUpdate ?? true);
+  /** Whether test versions are offered as updates too */
+  const testVersions = computed(() => connection.appState?.testVersions ?? false);
+
   let reloadRun: Promise<void> | null = null;
 
   /**
@@ -41,6 +46,26 @@ export const useSystemStore = defineStore('system', () => {
    */
   async function setLedBrightness(level: number): Promise<void> {
     await connection.apiState('/settings/led-brightness', { method: 'PUT', body: { level } });
+  }
+
+  /**
+   * Sets whether the device installs updates by itself at night.
+   *
+   * @param {boolean} enabled - False to only update on request
+   * @returns {Promise<void>} - Resolves once the operation has finished
+   */
+  async function setAutoUpdate(enabled: boolean): Promise<void> {
+    await connection.apiState('/settings/auto-update', { method: 'PUT', body: { enabled } });
+  }
+
+  /**
+   * Sets whether test versions are offered as updates too, the device then looks for updates again.
+   *
+   * @param {boolean} enabled - True to offer them
+   * @returns {Promise<void>} - Resolves once the operation has finished
+   */
+  async function setTestVersions(enabled: boolean): Promise<void> {
+    await connection.apiState('/settings/test-versions', { method: 'PUT', body: { enabled } });
   }
 
   /**
@@ -100,8 +125,12 @@ export const useSystemStore = defineStore('system', () => {
     status,
     isReloadingSpeakers,
     ledBrightness,
+    autoUpdate,
+    testVersions,
     applyStatus,
     setLedBrightness,
+    setAutoUpdate,
+    setTestVersions,
     resetSettings,
     reloadSpeakers,
     rebootPi,

@@ -25,6 +25,7 @@ mmdebstrap:
     - sudo
     - iw
     - nftables
+    - wget
   customize-hooks:
     - |-
       set -eu
@@ -41,4 +42,4 @@ mmdebstrap:
         printf '[Service]\nEnvironment=VOLTERRA_SETUP_CODE=%s\n' "$IGconf_volterra_setup_code" \
           >"$1/etc/systemd/system/volterra-core.service.d/setup-code.conf"
       fi
-    - $BDEBSTRAP_HOOKS/enable-units "$1" volterra-core.service volterra-core.socket volterra-wifi-country.service owntone
+    - $BDEBSTRAP_HOOKS/enable-units "$1" volterra-core.service volterra-core.socket volterra-wifi-country.service volterra-update-check.service owntone

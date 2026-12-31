@@ -1,0 +1,24 @@
+[Unit]
+Description=Volterra Air Update Check
+# only ordering, the check has to run when everything else fails
+# no FailureAction=, a check that can not start would restart a working system in a loop
+After=basic.target bootfs.mount
+
+[Service]
+Type=exec
+ExecStart=/usr/lib/volterra/update-check
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_FOWNER
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=-/bootfs -@DATA_DIR@
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

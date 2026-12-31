@@ -3,11 +3,14 @@ import { computed } from 'vue';
 import { useWifiStatus } from '@/composables/useWifiStatus.js';
 import { useConnectionStore } from '@/stores/connection.js';
 import { useSystemStore } from '@/stores/system.js';
+import { useUpdateStore } from '@/stores/update.js';
 import ActionButton from '@/components/settings/ActionButton.vue';
 import SettingsRow from '@/components/settings/SettingsRow.vue';
+import VAToggle from '@/components/VAToggle.vue';
 
 const connection = useConnectionStore();
 const systemStore = useSystemStore();
+const updateStore = useUpdateStore();
 const wifi = useWifiStatus();
 
 /** Read-only facts about the device, empty until it has answered */
@@ -40,6 +43,16 @@ const facts = computed(() => {
 function reloadSpeakers(): void {
   systemStore.reloadSpeakers().catch(connection.reportError);
 }
+
+/**
+ * Offers test versions as updates or stops that.
+ *
+ * @param {boolean} enabled - New position of the switch
+ * @returns {void}
+ */
+function setTestVersions(enabled: boolean): void {
+  systemStore.setTestVersions(enabled).catch(connection.reportError);
+}
 </script>
 
 <template>
@@ -52,6 +65,13 @@ function reloadSpeakers(): void {
       >
         Restart
       </ActionButton>
+    </SettingsRow>
+    <SettingsRow v-if="updateStore.status?.supported" label="Offer Test Versions">
+      <VAToggle
+        :model-value="systemStore.testVersions"
+        label="Offer test versions"
+        @update:model-value="setTestVersions"
+      />
     </SettingsRow>
     <SettingsRow v-for="fact in facts" :key="fact.label" :label="fact.label">
       <span class="value">{{ fact.value }}</span>

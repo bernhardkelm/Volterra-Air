@@ -48,7 +48,13 @@ fi
 wait "$OWNTONE_PID"
 cp "$(<"$IMAGE_DIR/out/pkgs/owntone.path")" "$IMAGE_DIR/out/pkgs/owntone.deb"
 
+BUILDER_UID=1000
+if [[ "$(uname -s)" == Linux ]] && ((EUID != 0)); then
+  # a bind mount keeps the user IDs of a Linux host, the builder has to be able to write image/out
+  BUILDER_UID="$EUID"
+fi
 docker build --platform linux/arm64 --quiet \
+  --build-arg "BUILDER_UID=$BUILDER_UID" \
   --build-arg "RIG_COMMIT=$RIG_COMMIT" \
   --tag "$BUILDER" \
   "$IMAGE_DIR" >/dev/null
@@ -66,6 +72,11 @@ docker run --rm --privileged --platform linux/arm64 \
   /src/container-build.sh "$CONFIG" "${OVERRIDES[@]}"
 echo "$VERSION" >"$IMAGE_DIR/out/$CONFIG.version"
 
-python3 "$IMAGE_DIR/imager/manifest.py" "$IMAGE_DIR/imager/$CONFIG.json" "$IMAGE_DIR/out/$CONFIG"
+MANIFEST_ARGS=("$IMAGE_DIR/imager/$CONFIG.json" "$IMAGE_DIR/out/$CONFIG")
+# set for a release, the manifest then downloads the image from there
+if [[ -n "${DOWNLOAD_URL:-}" ]]; then
+  MANIFEST_ARGS+=("$DOWNLOAD_URL/$CONFIG-$VERSION.img.zst")
+fi
+python3 "$IMAGE_DIR/imager/manifest.py" "${MANIFEST_ARGS[@]}"
 
 ls -lh "$IMAGE_DIR/out"

@@ -4,6 +4,13 @@ import { promisify } from 'node:util';
 const execFile = promisify(execFileCb);
 
 const SYSTEMCTL_TIMEOUT_MS = 30_000;
+const LOGIND_MANAGER = [
+  'org.freedesktop.login1',
+  '/org/freedesktop/login1',
+  'org.freedesktop.login1.Manager',
+];
+/** Partition 0 with the flag that makes the Pi firmware use the [tryboot] section. */
+const TRYBOOT = '0 tryboot';
 
 /**
  * Returns whether the systemctl child was ended by a signal it did not get from the timeout,
@@ -82,6 +89,19 @@ export async function restartOwnTone(): Promise<void> {
  * @returns {Promise<void>} - Resolves once logind accepted the request
  */
 export async function reboot(): Promise<void> {
+  await requestPowerAction('reboot');
+}
+
+/**
+ * Restarts once into the slot that is not the default. The firmware reads the flag and clears it,
+ * any later restart uses the default slot again.
+ * @returns {Promise<void>} - Resolves once logind accepted the request
+ */
+export async function rebootIntoUpdate(): Promise<void> {
+  // systemctl --reboot-argument writes the parameter itself and needs root
+  await execFile('busctl', ['call', ...LOGIND_MANAGER, 'SetRebootParameter', 's', TRYBOOT], {
+    timeout: SYSTEMCTL_TIMEOUT_MS,
+  });
   await requestPowerAction('reboot');
 }
 

@@ -1,5 +1,6 @@
 import type { AnimationEntry } from './animation.js';
 import type { OwnToneOutput } from './owntone.js';
+import type { UpdateStatus } from './update.js';
 
 /** Zone definition, created in the zone setup. */
 export interface ZoneConfig {
@@ -37,6 +38,10 @@ export interface AppState {
   ignoredOutputIds: number[];
   /** LED matrix brightness (0 to 15, HT16K33 native scale). Absent = 15 (max). */
   ledBrightness?: number;
+  /** Whether the device installs updates by itself at night. */
+  autoUpdate: boolean;
+  /** Whether test versions are offered as updates too. */
+  testVersions: boolean;
   /** False until the zones were set up, the web UI then opens the zone setup. */
   zonesReady: boolean;
 }
@@ -74,6 +79,7 @@ export type WsServerMessage =
   | { type: 'error'; message: string }
   | { type: 'outputs'; payload: OwnToneOutput[] }
   | { type: 'status'; payload: HardwareStatus }
+  | { type: 'update'; payload: UpdateStatus }
   /** Full animation library, sent after every persisted create, update, delete or duplicate. */
   | { type: 'animations'; payload: AnimationEntry[] };
 

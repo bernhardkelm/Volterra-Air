@@ -3,6 +3,7 @@ import { useAnimationsStore } from '@/stores/animations.js';
 import { useConnectionStore } from '@/stores/connection.js';
 import { useOutputsStore } from '@/stores/outputs.js';
 import { useSystemStore } from '@/stores/system.js';
+import { useUpdateStore } from '@/stores/update.js';
 
 /**
  * Connects to the server once the calling component is mounted and routes every server push
@@ -15,6 +16,7 @@ export function useServerSync(): void {
   const outputsStore = useOutputsStore();
   const systemStore = useSystemStore();
   const animationsStore = useAnimationsStore();
+  const updateStore = useUpdateStore();
 
   onMounted(() => {
     connection.connect({
@@ -32,6 +34,9 @@ export function useServerSync(): void {
             break;
           case 'status':
             systemStore.applyStatus(msg.payload);
+            break;
+          case 'update':
+            updateStore.applyStatus(msg.payload);
             break;
           case 'animations':
             animationsStore.applyLibrary(msg.payload);

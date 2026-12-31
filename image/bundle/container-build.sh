@@ -6,14 +6,8 @@ VERSION="$2"
 BUNDLE="/out/$CONFIG-$VERSION.raucb"
 CONTENT="$(mktemp -d)"
 
-IMAGES=(/work/build/image-"$CONFIG"-*/)
-if [[ ${#IMAGES[@]} -ne 1 || ! -f "${IMAGES[0]}$CONFIG.img" ]]; then
-  echo "error: the last image build was not '$CONFIG'" >&2
-  exit 1
-fi
-
-cp "${IMAGES[0]}system.erofs" "$CONTENT/system.img"
-cp "${IMAGES[0]}boot.vfat" "$CONTENT/boot.img"
+cp "/out/$CONFIG.system.erofs" "$CONTENT/system.img"
+cp "/out/$CONFIG.boot.vfat" "$CONTENT/boot.img"
 cat >"$CONTENT/manifest.raucm" <<MANIFEST
 [update]
 compatible=volterra-air-rpi4

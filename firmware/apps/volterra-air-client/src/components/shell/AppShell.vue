@@ -6,6 +6,7 @@ import { ROUTE_NAME } from '@/router/routeNames.js';
 import { useConnectionStore } from '@/stores/connection.js';
 import AppHeader from '@/components/shell/AppHeader.vue';
 import NavTabs from '@/components/shell/NavTabs.vue';
+import UpdateNotice from '@/components/shell/UpdateNotice.vue';
 import AppFooter from '@/components/shell/AppFooter.vue';
 
 const router = useRouter();
@@ -28,6 +29,7 @@ watch(
 <template>
   <AppHeader />
   <NavTabs />
+  <UpdateNotice />
   <main class="app-main">
     <RouterView />
   </main>

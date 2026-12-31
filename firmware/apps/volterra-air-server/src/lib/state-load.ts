@@ -10,6 +10,8 @@ export const STATE_DEFAULTS = {
   masterEnabled: false,
   ledBrightness: 15,
   intendedVolume: 30,
+  autoUpdate: true,
+  testVersions: false,
 } as const;
 
 /**
@@ -145,6 +147,8 @@ export function reconcileState(saved: unknown): AppState {
     zones,
     ignoredOutputIds: parseIds(root.ignoredOutputIds, 'ignoredOutputIds'),
     ledBrightness: rangeOr(root.ledBrightness, 0, 15, STATE_DEFAULTS.ledBrightness),
+    autoUpdate: boolOr(root.autoUpdate, STATE_DEFAULTS.autoUpdate),
+    testVersions: boolOr(root.testVersions, STATE_DEFAULTS.testVersions),
     zonesReady: zones.length > 0,
   };
 }

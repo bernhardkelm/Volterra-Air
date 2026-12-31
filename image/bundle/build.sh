@@ -30,5 +30,4 @@ docker run --rm --platform linux/arm64 --network none --name volterra-bundle-bui
   --volume "$KEY_DIR:/keys:ro" \
   --volume "$IMAGE_DIR/bundle:/recipe:ro" \
   --volume "$IMAGE_DIR/out:/out" \
-  --volume volterra-image-work:/work:ro \
   volterra-bundle-builder bash /recipe/container-build.sh "$CONFIG" "$VERSION"

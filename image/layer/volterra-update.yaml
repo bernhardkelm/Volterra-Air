@@ -10,7 +10,7 @@
 # X-Env-Var-version:
 # X-Env-Var-version-Desc: Semantic version of the image, older bundles are refused
 # X-Env-Var-version-Required: y
-# X-Env-Var-version-Valid: regex:^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$
+# X-Env-Var-version-Valid: regex:^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$
 # X-Env-Var-version-Set: n
 #
 # X-Env-Var-assets: ${DIRECTORY}/volterra-update.d
