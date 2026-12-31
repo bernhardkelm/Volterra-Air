@@ -1,4 +1,5 @@
-const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
+// RAUC splits at the last hyphen, so a suffix can not contain one
+const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*))?$/;
 const NUMERIC = /^\d+$/;
 
 /** Parts of a semantic version, build metadata is not used here. */

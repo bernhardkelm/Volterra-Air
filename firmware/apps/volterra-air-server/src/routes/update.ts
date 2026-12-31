@@ -24,7 +24,7 @@ export function createUpdateRouter(updater: Updater | null): Router {
    */
   function answer(res: Response, started: boolean, refusal: string): void {
     if (!started) {
-      res.status(409).json({ error: refusal });
+      res.status(409).json({ error: updater === null ? 'Updates are off' : refusal });
       return;
     }
     res.status(202).json(status());

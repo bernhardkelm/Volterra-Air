@@ -4,7 +4,7 @@ import { UPDATE_BUNDLE_PATH } from '../data-paths.js';
 import { rebootIntoUpdate } from '../system.js';
 import { nmcli } from '../wifi/nmcli.js';
 import { downloadFile } from './download.js';
-import { installBundle } from './rauc.js';
+import { installBundle, runsDefaultSystem } from './rauc.js';
 import { fetchNewerRelease } from './releases.js';
 import type { Release } from './releases.js';
 
@@ -15,6 +15,8 @@ const CONNECTED_STATES: readonly string[] = ['connected', 'connected (site only)
 export interface UpdateBackend {
   /** Finds a newer release, null when there is none */
   check: (currentVersion: string) => Promise<Release | null>;
+  /** Returns whether the other slot may be overwritten */
+  canInstall: () => Promise<boolean>;
   /** Downloads the update file */
   download: (release: Release, onProgress: (percent: number) => void) => Promise<void>;
   /** Installs the downloaded file next to the running system */
@@ -47,6 +49,15 @@ export class ImageUpdateBackend implements UpdateBackend {
    */
   check(currentVersion: string): Promise<Release | null> {
     return fetchNewerRelease(this.feedUrl, currentVersion);
+  }
+
+  /**
+   * Returns whether the running system is confirmed, so the other slot is free.
+   *
+   * @returns {Promise<boolean>} - False while the running system could still fall back
+   */
+  canInstall(): Promise<boolean> {
+    return runsDefaultSystem();
   }
 
   /**

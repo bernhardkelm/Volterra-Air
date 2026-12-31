@@ -32,11 +32,13 @@ export function describeUpdate(
     case 'installing':
       return `Installing version ${target}. Music keeps playing.`;
     case 'ready':
-      return `Version ${target} is ready. Restart now or any time later to use it.`;
+      return status.error === null
+        ? `Version ${target} is ready. Restart now or any time later to use it.`
+        : `${status.error}. Version ${target} is still ready.`;
     case 'restarting':
       return `Restarting into version ${target}. This takes a few minutes, the page reconnects by itself.`;
     case 'verifying':
-      return `Version ${target} is running and checks itself. This takes about a minute.`;
+      return `Version ${target} is running and checks itself. This takes about two minutes.`;
     case 'idle':
       break;
   }

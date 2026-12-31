@@ -37,6 +37,15 @@ export class FakeUpdateBackend implements UpdateBackend {
   }
 
   /**
+   * Can always install.
+   *
+   * @returns {Promise<boolean>} - True
+   */
+  canInstall(): Promise<boolean> {
+    return Promise.resolve(true);
+  }
+
+  /**
    * Pretends to download.
    *
    * @param {Release} _release - Not used

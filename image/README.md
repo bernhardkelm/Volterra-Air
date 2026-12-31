@@ -122,6 +122,7 @@ An update boots the new slot once with `tryboot`. Only a running slot can be mad
 When the running slot is not the default, `volterra-update-check.service` tests it every 10 seconds:
 
 - The server answers and reports the version of the slot.
+- The server has been running for 90 seconds without a restart.
 - OwnTone is connected.
 - The web UI is served.
 - After an update from Settings: the matrices and the network work, if they did before the restart.

@@ -114,6 +114,9 @@ export class Updater extends EventEmitter {
     this.targetVersion = release.version;
     this.enter('downloading', 0);
     void this.run(async () => {
+      if (!(await backend.canInstall())) {
+        throw new Error('The running version is still being checked, try again in a few minutes');
+      }
       try {
         // the other slot is about to be overwritten, an older record no longer describes it
         await removePendingUpdate();
@@ -143,6 +146,7 @@ export class Updater extends EventEmitter {
     if (this.phase !== 'ready' || version === null) {
       return false;
     }
+    this.error = null;
     this.enter('restarting');
     void (async () => {
       try {

@@ -10,13 +10,34 @@ VERSION_FILE=/usr/share/volterra/version
 URL=http://localhost:@PORT@
 TRIES="${VOLTERRA_CHECK_TRIES:-30}"
 INTERVAL_S="${VOLTERRA_CHECK_INTERVAL:-10}"
-# a server that crashes and restarts answers now and then
+SLOT_INTERVAL_S="${VOLTERRA_CHECK_SLOT_INTERVAL:-2}"
 NEEDED_IN_A_ROW=3
+# a server that crashes and restarts answers in between, its timers all run within 30 seconds
+MIN_UPTIME_S="${VOLTERRA_CHECK_UPTIME:-90}"
 
 # Restarts into the default slot, which is still the old system
 return_to_old() {
   systemctl --no-ask-password reboot || systemctl reboot --force
   exit 1
+}
+
+# Forgets the update, on disk too: after a power cut the file would block all later updates
+remove_pending() {
+  rm -f "$PENDING"
+  sync "$(dirname "$PENDING")"
+}
+
+# Reads both slots into $current and $primary, the boot partition can be mounted late
+read_slots() {
+  tries_left=15
+  while [ "$tries_left" -gt 0 ]; do
+    if current="$("$SLOTS" get-current)" && primary="$("$SLOTS" get-primary)"; then
+      return 0
+    fi
+    tries_left=$((tries_left - 1))
+    sleep "$SLOT_INTERVAL_S"
+  done
+  return 1
 }
 
 # Returns whether the update asked for $1, a line of the pending file
@@ -38,6 +59,11 @@ find_problem() {
       return
       ;;
   esac
+  uptime="$(echo "$status" | sed -n 's/.*"uptime":\([0-9]\{1,\}\).*/\1/p')"
+  if [ "${uptime:-0}" -lt "$MIN_UPTIME_S" ]; then
+    echo "the server has only been running for ${uptime:-0} seconds"
+    return
+  fi
   case "$status" in
     *'"owntone":{"connected":true}'*)
       ;;
@@ -73,15 +99,19 @@ find_problem() {
 }
 
 # never restart on doubt, the default system could end up in a restart loop
-if ! current="$("$SLOTS" get-current)" || ! primary="$("$SLOTS" get-primary)"; then
+if ! read_slots; then
   echo 'The slots are not readable, nothing is changed'
   exit 0
 fi
+version="$(cat "$VERSION_FILE")"
 if [ "$current" = "$primary" ]; then
+  # any other version in the file is waiting for its restart or has failed
+  if expects "version=$version"; then
+    remove_pending
+  fi
   exit 0
 fi
 
-version="$(cat "$VERSION_FILE")"
 echo "Checking version $version in slot $current"
 passed=0
 try=0
@@ -99,7 +129,7 @@ while [ "$try" -lt "$TRIES" ]; do
       echo 'Making this system the default failed, restarting into the old system'
       return_to_old
     fi
-    rm -f "$PENDING"
+    remove_pending
     echo "Version $version works and is now the default"
     exit 0
   fi

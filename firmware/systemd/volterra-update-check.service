@@ -2,7 +2,7 @@
 Description=Volterra Air Update Check
 # only ordering, the check has to run when everything else fails
 # no FailureAction=, a check that can not start would restart a working system in a loop
-After=basic.target
+After=basic.target bootfs.mount
 
 [Service]
 Type=exec
