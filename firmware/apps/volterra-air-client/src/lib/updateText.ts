@@ -13,6 +13,17 @@ export function formatSize(bytes: number): string {
 }
 
 /**
+ * Describes an update that did not pass the health check.
+ *
+ * @param {string} failed - Version that did not work
+ * @param {string | null} current - Version the device returned to
+ * @returns {string} - Message for the settings
+ */
+function describeFailure(failed: string, current: string | null): string {
+  return `Version ${failed} did not work on this device. Version ${current ?? ''} is back, nothing was lost.`;
+}
+
+/**
  * Describes what the updater does or found, in one sentence.
  *
  * @param {UpdateStatus} status - Current update status
@@ -36,7 +47,7 @@ export function describeUpdate(
         ? `Version ${target} is ready. Restart now or any time later to use it.`
         : `${status.error}. Version ${target} is still ready.`;
     case 'restarting':
-      return `Restarting into version ${target}. This takes a few minutes, the page reconnects by itself.`;
+      return `Restarting into version ${target}. This takes about a minute, the page reconnects by itself.`;
     case 'verifying':
       return `Version ${target} is running and checks itself. This takes about two minutes.`;
     case 'idle':
@@ -45,17 +56,20 @@ export function describeUpdate(
   if (status.error !== null) {
     return `${status.error}.`;
   }
-  if (installedVersion !== null) {
-    return `Version ${installedVersion} is installed and works.`;
+  if (status.failedVersion !== null && status.failedVersion === status.available?.version) {
+    return describeFailure(status.failedVersion, status.currentVersion);
   }
   if (status.available !== null) {
     return `Version ${status.available.version} is available (${formatSize(status.available.size)}).`;
   }
-  if (status.upToDate) {
-    return 'This is the newest version.';
+  if (installedVersion !== null) {
+    return `Version ${installedVersion} is installed and works.`;
   }
   if (status.failedVersion !== null) {
-    return `Version ${status.failedVersion} did not work on this device. Version ${status.currentVersion ?? ''} is back, nothing was lost.`;
+    return describeFailure(status.failedVersion, status.currentVersion);
+  }
+  if (status.upToDate) {
+    return 'This is the newest version.';
   }
   return null;
 }

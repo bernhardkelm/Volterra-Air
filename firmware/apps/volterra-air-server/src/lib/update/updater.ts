@@ -17,10 +17,12 @@ interface UpdaterDeps {
   currentVersion: string;
   /** Whether at least one matrix answers, the new version has to manage that too */
   hasMatrix: () => boolean;
+  /** Whether test versions are offered too */
+  wantsTestVersions: () => boolean;
 }
 
 /**
- * Finds, installs and starts new versions, always on request. Emits `change` with the new status.
+ * Finds new versions, installs and starts them on request. Emits `change` with the new status.
  * The new version is confirmed by volterra-update-check.service, not by the server itself.
  */
 export class Updater extends EventEmitter {
@@ -93,11 +95,52 @@ export class Updater extends EventEmitter {
     void this.run(async () => {
       this.release = null;
       this.upToDate = false;
-      this.release = await this.deps.backend.check(this.deps.currentVersion);
+      this.release = await this.findRelease();
       this.upToDate = this.release === null;
       this.enter('idle');
     });
     return true;
+  }
+
+  /**
+   * Returns whether nothing is running and no installed update waits.
+   *
+   * @returns {boolean} - True when a check may start
+   */
+  isIdle(): boolean {
+    return this.phase === 'idle';
+  }
+
+  /**
+   * Looks for a newer version without showing the search or its failure.
+   *
+   * @returns {Promise<boolean>} - False when GitHub did not answer or something else started
+   */
+  async checkInBackground(): Promise<boolean> {
+    try {
+      const release = await this.findRelease();
+      if (!this.isIdle()) {
+        return false;
+      }
+      this.release = release;
+      this.upToDate = release === null;
+      this.error = null;
+      this.enter('idle');
+      return true;
+    } catch (err: unknown) {
+      console.warn('Update: daily check failed:', err);
+      return false;
+    }
+  }
+
+  /**
+   * Asks for a version newer than the running one.
+   *
+   * @returns {Promise<Release | null>} - Null when there is none
+   */
+  private findRelease(): Promise<Release | null> {
+    const { backend, currentVersion, wantsTestVersions } = this.deps;
+    return backend.check(currentVersion, wantsTestVersions());
   }
 
   /**

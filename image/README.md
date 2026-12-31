@@ -86,7 +86,7 @@ GitHub builds and publishes images and updates with `.github/workflows/build.yml
 | Version | Published from | Offered to |
 |---|---|---|
 | Final, such as `0.3.0` | `main` | All devices |
-| With a suffix, such as `0.3.0-rc.1` | Any branch, as a pre-release | Devices that already run a pre-release |
+| With a suffix, such as `0.3.0-rc.1` | Any branch, as a pre-release | Devices with **Offer Test Versions** switched on |
 
 | File | For |
 |---|---|

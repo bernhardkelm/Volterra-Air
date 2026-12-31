@@ -38,6 +38,10 @@ export interface AppState {
   ignoredOutputIds: number[];
   /** LED matrix brightness (0 to 15, HT16K33 native scale). Absent = 15 (max). */
   ledBrightness?: number;
+  /** Whether the device looks for updates by itself once a day. */
+  dailyUpdateCheck: boolean;
+  /** Whether test versions are offered as updates too. */
+  testVersions: boolean;
   /** False until the zones were set up, the web UI then opens the zone setup. */
   zonesReady: boolean;
 }

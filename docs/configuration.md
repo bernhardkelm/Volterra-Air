@@ -60,6 +60,8 @@ All paths start with `/api`, requests and answers are JSON. Errors have the form
 | `POST /outputs/refresh` | | Asks OwnTone for its speakers and returns them |
 | `PUT /speakers/:id/ignored` | `{ "ignored": true }` | Hides a speaker everywhere |
 | `PUT /settings/led-brightness` | `{ "level": 0-15 }` | Brightness of the matrices |
+| `PUT /settings/daily-update-check` | `{ "enabled": true }` | Looks for updates by itself once a day |
+| `PUT /settings/test-versions` | `{ "enabled": true }` | Offers pre-releases as updates too, then checks again |
 | `POST /settings/reset` | | Deletes the zones and restores the default settings |
 | `GET /animations` | | All animations |
 | `POST /animations` | `{ "name", "fps", "frames" }` | Creates an animation |

@@ -41,7 +41,7 @@ export function createApiRouter(deps: ApiRouterDeps): Router {
   router.use(createZonesRouter(state, animStore));
   router.use(createOutputsRouter({ state, refreshOutputs }));
   router.use(createAnimationsRouter(animStore, matrix));
-  router.use(createSettingsRouter(state));
+  router.use(createSettingsRouter(state, deps.updater));
   router.use(createSystemRouter());
   router.use(createWifiRouter(deps.wifi));
   router.use(createUpdateRouter(deps.updater));

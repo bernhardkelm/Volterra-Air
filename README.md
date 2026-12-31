@@ -84,16 +84,17 @@ A matrix shows an animation while its zone plays, a bar while the volume changes
 | Button | What it does |
 |---|---|
 | Restart, Shut Down | Restarts or powers off the Pi safely |
-| Reset | Deletes zones, icons, hidden speakers, volumes and brightness, then opens the zone setup. Wi-Fi and your own animations stay |
+| Reset | Deletes zones, icons, hidden speakers, volumes, brightness and update settings, then opens the zone setup. Wi-Fi and your own animations stay |
+| Advanced → Offer Test Versions | Also offers versions such as `0.3.0-rc.1` as updates, off by default |
 | Advanced → Audio Server and Discovery | Restarts OwnTone and searches for speakers again, takes about 16 seconds |
 
 ## Updates
 
-The ready-made image updates itself in **Settings → Software**. It only contacts GitHub when you press a button there.
+The ready-made image updates itself in **Settings → Software**. It asks GitHub for a new version once a day, at midnight or soon after the next start, and the web UI then shows a notice. **Check Every Night** turns that off. Nothing is installed without you.
 
 1. **Check for Updates** looks for a newer version.
 2. **Install** downloads it and installs it next to the running system. Music keeps playing.
-3. **Restart Now** starts the new version, the music stops for a few minutes. Any other restart stays on the old version.
+3. **Restart Now** starts the new version, the music stops for about a minute. Any other restart stays on the old version.
 
 After the restart the device checks itself. If the new version does not work, it returns to the old one and Settings says so. Zones and your own animations stay in both cases.
 

@@ -44,18 +44,21 @@ function parseRelease(v: unknown): Release | null {
 }
 
 /**
- * Picks the newest release a device should be offered. Pre-releases only go to devices that
- * already run one.
+ * Picks the newest release a device should be offered.
  *
  * @param {unknown} list - GitHub's release list
  * @param {string} currentVersion - Version the device runs
+ * @param {boolean} withPrereleases - Whether test versions count too
  * @returns {Release | null} - Null when there is nothing newer
  */
-export function pickRelease(list: unknown, currentVersion: string): Release | null {
+export function pickRelease(
+  list: unknown,
+  currentVersion: string,
+  withPrereleases: boolean,
+): Release | null {
   if (!Array.isArray(list)) {
     throw new Error('GitHub sent an unexpected answer');
   }
-  const withPrereleases = isPrerelease(currentVersion);
   let newest: Release | null = null;
   for (const entry of list as unknown[]) {
     const release = parseRelease(entry);
@@ -74,11 +77,13 @@ export function pickRelease(list: unknown, currentVersion: string): Release | nu
  *
  * @param {string} feedUrl - Address of the release list
  * @param {string} currentVersion - Version the device runs
+ * @param {boolean} withPrereleases - Whether test versions count too
  * @returns {Promise<Release | null>} - Null when there is nothing newer
  */
 export async function fetchNewerRelease(
   feedUrl: string,
   currentVersion: string,
+  withPrereleases: boolean,
 ): Promise<Release | null> {
   let res: Response;
   try {
@@ -95,5 +100,5 @@ export async function fetchNewerRelease(
   if (!res.ok) {
     throw new Error(`GitHub answered with HTTP ${res.status}`);
   }
-  return pickRelease(await res.json(), currentVersion);
+  return pickRelease(await res.json(), currentVersion, withPrereleases);
 }

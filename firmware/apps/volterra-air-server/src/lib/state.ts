@@ -262,6 +262,32 @@ export class StateManager extends EventEmitter {
   }
 
   /**
+   * Sets whether the device looks for updates by itself once a day.
+   * @param {boolean} enabled - False to only look on request
+   * @returns {void}
+   */
+  setDailyUpdateCheck(enabled: boolean): void {
+    if (this.state.dailyUpdateCheck === enabled) {
+      return;
+    }
+    this.state.dailyUpdateCheck = enabled;
+    this.commit();
+  }
+
+  /**
+   * Sets whether test versions are offered as updates too.
+   * @param {boolean} enabled - True to offer them
+   * @returns {void}
+   */
+  setTestVersions(enabled: boolean): void {
+    if (this.state.testVersions === enabled) {
+      return;
+    }
+    this.state.testVersions = enabled;
+    this.commit();
+  }
+
+  /**
    * Adds or removes an OwnTone output from the ignored list.
    * An ignored output is hidden from zone assignment in the client, so it also leaves its zone.
    * @param {number} outputId - OwnTone output ID
@@ -314,7 +340,7 @@ export class StateManager extends EventEmitter {
 
   /**
    * Resets everything to the state of a new device, as one change: no zones, no ignored outputs,
-   * master off, default volume and brightness.
+   * master off, default volume, brightness and update settings.
    * @returns {void}
    */
   reset(): void {

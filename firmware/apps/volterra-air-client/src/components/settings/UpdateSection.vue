@@ -2,17 +2,20 @@
 import { computed, useId } from 'vue';
 import { describeUpdate } from '@/lib/updateText.js';
 import { useConnectionStore } from '@/stores/connection.js';
+import { useSystemStore } from '@/stores/system.js';
 import { useUpdateStore } from '@/stores/update.js';
 import SectionHeader from '@/components/SectionHeader.vue';
 import ActionButton from '@/components/settings/ActionButton.vue';
 import ProgressBar from '@/components/settings/ProgressBar.vue';
 import SettingsRow from '@/components/settings/SettingsRow.vue';
+import VAToggle from '@/components/VAToggle.vue';
 
 const RESTART_QUESTION =
-  'Restart into the new version? The music stops for a few minutes. If the new version does not ' +
+  'Restart into the new version? The music stops for about a minute. If the new version does not ' +
   'work, the device returns to the current one.';
 
 const connection = useConnectionStore();
+const systemStore = useSystemStore();
 const updateStore = useUpdateStore();
 const headingId = useId();
 const messageId = useId();
@@ -47,6 +50,16 @@ function restart(): void {
     start('restart');
   }
 }
+
+/**
+ * Turns the daily check on or off.
+ *
+ * @param {boolean} enabled - New position of the switch
+ * @returns {void}
+ */
+function setDailyCheck(enabled: boolean): void {
+  systemStore.setDailyUpdateCheck(enabled).catch(connection.reportError);
+}
 </script>
 
 <template>
@@ -77,6 +90,13 @@ function restart(): void {
         <a :href="status.available?.notesUrl" target="_blank" rel="noopener">What is new</a>
       </p>
     </div>
+    <SettingsRow label="Check Every Night">
+      <VAToggle
+        :model-value="systemStore.dailyUpdateCheck"
+        label="Check for updates every night"
+        @update:model-value="setDailyCheck"
+      />
+    </SettingsRow>
   </section>
 </template>
 
@@ -91,11 +111,13 @@ function restart(): void {
   flex-direction: column;
   gap: var(--va-space-1);
   padding: var(--va-space-2) var(--va-page-pad-x);
+  border-bottom: var(--va-border);
   color: var(--ink-mid);
 }
 
 .message--empty {
   padding-block: 0;
+  border-bottom: none;
 }
 
 .message a {

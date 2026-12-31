@@ -25,9 +25,13 @@ export const UPDATES_OFF: UpdateStatus = {
  * release list on the system image, `fake` for development, off when it is empty.
  *
  * @param {() => boolean} hasMatrix - Returns whether at least one matrix answers
+ * @param {() => boolean} wantsTestVersions - Returns whether test versions are offered too
  * @returns {Updater | null} - Null when updates are off
  */
-export function createUpdater(hasMatrix: () => boolean): Updater | null {
+export function createUpdater(
+  hasMatrix: () => boolean,
+  wantsTestVersions: () => boolean,
+): Updater | null {
   const source = process.env.VOLTERRA_UPDATES?.trim() ?? '';
   if (source === '') {
     return null;
@@ -37,6 +41,7 @@ export function createUpdater(hasMatrix: () => boolean): Updater | null {
       backend: new FakeUpdateBackend(),
       currentVersion: FAKE_VERSION,
       hasMatrix,
+      wantsTestVersions,
     });
   }
   if (IMAGE_VERSION === null || !isVersion(IMAGE_VERSION)) {
@@ -47,5 +52,6 @@ export function createUpdater(hasMatrix: () => boolean): Updater | null {
     backend: new ImageUpdateBackend(source),
     currentVersion: IMAGE_VERSION,
     hasMatrix,
+    wantsTestVersions,
   });
 }

@@ -20,6 +20,7 @@ import { MasterButton } from './lib/master-button.js';
 import { createWifiSetup } from './lib/wifi/create-setup.js';
 import { MatrixSetupDisplay } from './lib/wifi/setup-display.js';
 import { createUpdater } from './lib/update/create-updater.js';
+import { startDailyCheck } from './lib/update/daily-check.js';
 import { createApiRouter } from './routes/index.js';
 import { buildHardwareStatus } from './routes/status.js';
 import { errorHandler, notFound } from './middleware/errors.js';
@@ -65,7 +66,10 @@ const zoneDisplays = new ZoneDisplays(matrix, animStore);
 const audioPipe = new AudioPipeManager();
 const setupDisplay = new MatrixSetupDisplay(matrix);
 const wifi = createWifiSetup(setupDisplay);
-const updater = createUpdater(() => matrix.isAvailable());
+const updater = createUpdater(
+  () => matrix.isAvailable(),
+  () => state.getState().testVersions,
+);
 const hardware = { matrix, encoder, ownToneWs, audioPipe };
 
 const app = express();
@@ -366,6 +370,8 @@ updater?.on('change', (status: UpdateStatus) => {
   });
 });
 updater?.start();
+const stopDailyCheck =
+  updater === null ? null : startDailyCheck(updater, () => state.getState().dailyUpdateCheck);
 
 let shuttingDown = false;
 
@@ -388,6 +394,7 @@ async function shutdown(): Promise<void> {
   masterButton.dispose();
   clearInterval(pollTimer);
   clearInterval(statusTimer);
+  stopDailyCheck?.();
   // Grace for an in-flight PUT runs during the flush and audio steps, deselect must come after it
   const syncStopped = outputSync.stop(SHUTDOWN_SYNC_STOP_MS);
   // Runs in parallel to the steps below, a leftover hotspot is removed at the next start

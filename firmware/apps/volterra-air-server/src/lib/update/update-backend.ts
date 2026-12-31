@@ -14,7 +14,7 @@ const CONNECTED_STATES: readonly string[] = ['connected', 'connected (site only)
 /** Everything the updater does outside the server, implemented for the image and by a fake. */
 export interface UpdateBackend {
   /** Finds a newer release, null when there is none */
-  check: (currentVersion: string) => Promise<Release | null>;
+  check: (currentVersion: string, withPrereleases: boolean) => Promise<Release | null>;
   /** Returns whether the other slot may be overwritten */
   canInstall: () => Promise<boolean>;
   /** Downloads the update file */
@@ -45,10 +45,11 @@ export class ImageUpdateBackend implements UpdateBackend {
    * Asks GitHub for a newer release.
    *
    * @param {string} currentVersion - Version the device runs
+   * @param {boolean} withPrereleases - Whether test versions count too
    * @returns {Promise<Release | null>} - Null when there is none
    */
-  check(currentVersion: string): Promise<Release | null> {
-    return fetchNewerRelease(this.feedUrl, currentVersion);
+  check(currentVersion: string, withPrereleases: boolean): Promise<Release | null> {
+    return fetchNewerRelease(this.feedUrl, currentVersion, withPrereleases);
   }
 
   /**
