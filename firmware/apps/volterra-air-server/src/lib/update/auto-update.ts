@@ -19,7 +19,7 @@ interface AutoUpdateDeps {
 /**
  * Looks for a new version once a day, at four in the morning or soon after the start when the
  * device was off by then. Installs and starts it only between four and five and only while the
- * main switch is off, otherwise the web UI just points it out. Never repeats a version that failed.
+ * main switch or all zones are off, otherwise the web UI just points it out. Never repeats a version that failed.
  *
  * @param {AutoUpdateDeps} deps - Updater and the state it depends on
  * @returns {() => void} - Stops the automatic update

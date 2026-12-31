@@ -376,7 +376,10 @@ const stopAutoUpdate =
     : startAutoUpdate({
         updater,
         isEnabled: () => state.getState().autoUpdate,
-        isPlaying: () => state.getState().masterEnabled,
+        isPlaying: () => {
+          const { masterEnabled, zones } = state.getState();
+          return masterEnabled && zones.some((zone) => zone.enabled);
+        },
       });
 
 let shuttingDown = false;
