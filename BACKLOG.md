@@ -10,7 +10,7 @@
 
 Nothing here is promised.
 
-- **Music Assistant instead of OwnTone.** Check whether [Music Assistant](https://www.music-assistant.io), or only its AirPlay sender `cliairplay`, improves AirPlay and adds Google Cast, Sonos and others. Its [Sendspin Source](https://www.music-assistant.io/plugins/sendspin-source/) plugin already takes a turntable as a live input. To find out: speakers of different systems in sync, delay, volume per speaker, load on a Pi 4 and size of the image.
+- **Music Assistant instead of OwnTone.** Check whether [Music Assistant](https://www.music-assistant.io), or only its AirPlay sender [airplay-cli](https://github.com/music-assistant/airplay-cli), improves AirPlay and adds Google Cast, Sonos and others. Its [Sendspin Source](https://www.music-assistant.io/plugins/sendspin-source/) plugin already takes a turntable as a live input. To find out: speakers of different systems in sync, delay, volume per speaker, load on a Pi 4 and size of the image.
 - **Record recognition.** Identify the record from short clips of the audio input. ShazamKit does not run on Linux, Chromaprint/AcoustID with MusicBrainz works on the Pi for albums.
 - **Now playing on speakers and phones.** Pass title, artist, album and artwork on to the speakers. OwnTone reads them from a second FIFO next to the audio pipe, `turntable.pipe.metadata`, as XML items in the Shairport Sync format: `minm` title, `asar` artist, `asal` album, `PICT` artwork as JPEG or PNG (`src/inputs/pipe.c` in OwnTone 29.4). Not tried with a speaker yet.
 - **Covers and track lists.** Show them in the web UI. The Apple Music API has both but needs a paid Apple developer account.
