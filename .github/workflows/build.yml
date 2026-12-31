@@ -14,10 +14,6 @@ concurrency:
 jobs:
   check:
     name: Check
-    # a pull request from this repository is already covered by the push
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -73,12 +69,16 @@ jobs:
           elif gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release v$version exists already"
             publish=false
+          elif git ls-remote --exit-code origin "refs/tags/v$version" >/dev/null; then
+            # GitHub would attach the new files to the old commit of the tag
+            echo "::error::The tag v$version exists without a release, raise image/VERSION"
+            exit 1
           fi
           echo "version=$version" >>"$GITHUB_OUTPUT"
           echo "publish=$publish" >>"$GITHUB_OUTPUT"
 
   image:
-    name: Image and signed update
+    name: Image
     needs: [check, version]
     if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-24.04-arm
@@ -109,6 +109,44 @@ jobs:
         env:
           DOWNLOAD_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/v${{ needs.version.outputs.version }}
         run: image/build.sh volterra
+      - name: Collect the release files
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          mkdir release unsigned
+          sudo chown -R "$USER" image/out
+          mv image/out/volterra.img.zst "release/volterra-$VERSION.img.zst"
+          mv image/out/volterra.rpi-imager-manifest "release/volterra-$VERSION.rpi-imager-manifest"
+          cp image/owntone/out/source/owntone-*.tar.xz release/
+          mv image/out/volterra.{system.erofs,boot.vfat,version} unsigned/
+          ls -l release unsigned
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-image
+          path: release/
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-update
+          path: unsigned/
+          compression-level: 1
+          retention-days: 1
+
+  sign:
+    name: Signed update
+    # a machine of its own, the image build runs a lot of foreign code as root
+    needs: image
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-update
+          path: image/out
       - name: Sign the update
         env:
           CERTIFICATE: ${{ vars.UPDATE_CERTIFICATE }}
@@ -123,27 +161,16 @@ jobs:
           (umask 077 && echo "$SIGNING_KEY" >"$keys/signing.key")
           echo "$CERTIFICATE" >"$keys/signing.crt"
           image/bundle/build.sh volterra "$keys"
-      - name: Collect the release files
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          mkdir release
-          sudo chown -R "$USER" image/out
-          mv image/out/volterra.img.zst "release/volterra-$VERSION.img.zst"
-          mv image/out/volterra.rpi-imager-manifest "release/volterra-$VERSION.rpi-imager-manifest"
-          mv "image/out/volterra-$VERSION.raucb" release/
-          cp image/owntone/out/source/owntone-*.tar.xz release/
-          ls -l release
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release
-          path: release/
+          name: release-update
+          path: image/out/*.raucb
           compression-level: 0
           retention-days: 7
 
   release:
     name: Release
-    needs: [version, image]
+    needs: [version, sign]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -151,7 +178,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release
+          pattern: release-*
+          merge-multiple: true
           path: release
       - name: Publish the release
         env:
