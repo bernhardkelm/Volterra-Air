@@ -92,7 +92,7 @@ A matrix shows an animation while its zone plays, a bar while the volume changes
 
 The ready-made image updates itself in **Settings → Software**. It asks GitHub for a new version once a day, at 4:00 or soon after the next start, and the web UI then shows a notice.
 
-**Automatic Updates at 4:00** is on by default. The device then also installs the new version and restarts into it, but only while the main switch is off or all zones are muted. While music can play, it waits for the next night. With automatic updates turned off, it only looks for updates when you ask.
+**Automatic Updates** is on by default. The device then also installs the new version and restarts into it, but only while the main switch is off or all zones are muted. While music can play, it waits for the next night. With automatic updates turned off, it only looks for updates when you ask.
 
 To update right away:
 

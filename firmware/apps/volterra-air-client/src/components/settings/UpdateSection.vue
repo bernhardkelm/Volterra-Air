@@ -90,10 +90,10 @@ function setAutoUpdate(enabled: boolean): void {
         <a :href="status.available?.notesUrl" target="_blank" rel="noopener">What is new</a>
       </p>
     </div>
-    <SettingsRow label="Automatic Updates at 4:00">
+    <SettingsRow label="Automatic Updates">
       <VAToggle
         :model-value="systemStore.autoUpdate"
-        label="Automatic updates at 4:00"
+        label="Automatic updates"
         @update:model-value="setAutoUpdate"
       />
     </SettingsRow>
