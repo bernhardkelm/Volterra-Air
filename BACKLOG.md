@@ -5,6 +5,8 @@
 - **Wi-Fi after a router restart.** When a login fails while the router starts, NetworkManager can stay offline. The device needs its own retry.
 - **Tests with the real board.** Bounce of the knobs, long press, the random setup code on the matrices and the fit of the case.
 - **Updates without internet.** Settings only installs updates it downloads from GitHub. Uploading an update file in the web UI would replace the [installation over SSH](image/README.md#install-an-update-by-hand).
+- **All Raspberry Pi 4B models.** The 1 GB model is much cheaper and fits the same case. With audio running the system uses about 200 MB. To test: `total_mem=1024` on a larger model, also during an update, then a real 1 GB board. After that, lower the 4 GB in the README.
+- **Check again after an update was found.** Settings then only offers to install it, an even newer version shows up after the next nightly check or restart.
 
 ## Ideas
 
