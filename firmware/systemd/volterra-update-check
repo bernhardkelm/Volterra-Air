@@ -1,0 +1,110 @@
+#!/bin/sh
+# Decides whether a system that was started once after an update becomes the default,
+# or restarts the device into the old one.
+set -u
+export LC_ALL=C.UTF-8
+
+SLOTS=/usr/lib/volterra/rauc-tryboot
+PENDING=@DATA_DIR@/update-pending
+VERSION_FILE=/usr/share/volterra/version
+URL=http://localhost:@PORT@
+TRIES="${VOLTERRA_CHECK_TRIES:-30}"
+INTERVAL_S="${VOLTERRA_CHECK_INTERVAL:-10}"
+# a server that crashes and restarts answers now and then
+NEEDED_IN_A_ROW=3
+
+# Restarts into the default slot, which is still the old system
+return_to_old() {
+  systemctl --no-ask-password reboot || systemctl reboot --force
+  exit 1
+}
+
+# Returns whether the update asked for $1, a line of the pending file
+expects() {
+  grep -qxF "$1" "$PENDING" 2>/dev/null
+}
+
+# Prints the first thing that does not work, nothing when all is well
+find_problem() {
+  status="$(wget -qO- -T 5 -t 1 "$URL/api/status")" || {
+    echo 'the server does not answer'
+    return
+  }
+  case "$status" in
+    *"\"imageVersion\":\"$version\""*)
+      ;;
+    *)
+      echo 'the server reports another version'
+      return
+      ;;
+  esac
+  case "$status" in
+    *'"owntone":{"connected":true}'*)
+      ;;
+    *)
+      echo 'OwnTone is not connected'
+      return
+      ;;
+  esac
+  if ! wget -qO- -T 5 -t 1 "$URL/" | grep -qi '<!doctype html>'; then
+    echo 'the web UI is missing'
+    return
+  fi
+  if expects 'matrix=yes'; then
+    case "$status" in
+      *'"matrix":{"available":true}'*)
+        ;;
+      *)
+        echo 'the matrices do not answer'
+        return
+        ;;
+    esac
+  fi
+  if expects 'network=yes'; then
+    # same states as in the server, see update-backend.ts
+    case "$(nmcli --terse --fields STATE general)" in
+      connected | 'connected (site only)')
+        ;;
+      *)
+        echo 'the network is not connected'
+        ;;
+    esac
+  fi
+}
+
+# never restart on doubt, the default system could end up in a restart loop
+if ! current="$("$SLOTS" get-current)" || ! primary="$("$SLOTS" get-primary)"; then
+  echo 'The slots are not readable, nothing is changed'
+  exit 0
+fi
+if [ "$current" = "$primary" ]; then
+  exit 0
+fi
+
+version="$(cat "$VERSION_FILE")"
+echo "Checking version $version in slot $current"
+passed=0
+try=0
+while [ "$try" -lt "$TRIES" ]; do
+  try=$((try + 1))
+  problem="$(find_problem)"
+  if [ -z "$problem" ]; then
+    passed=$((passed + 1))
+  else
+    passed=0
+    echo "Check $try of $TRIES: $problem"
+  fi
+  if [ "$passed" -ge "$NEEDED_IN_A_ROW" ]; then
+    if ! "$SLOTS" set-state "$current" good; then
+      echo 'Making this system the default failed, restarting into the old system'
+      return_to_old
+    fi
+    rm -f "$PENDING"
+    echo "Version $version works and is now the default"
+    exit 0
+  fi
+  sleep "$INTERVAL_S"
+done
+
+echo "Version $version does not work, restarting into the old system"
+return_to_old

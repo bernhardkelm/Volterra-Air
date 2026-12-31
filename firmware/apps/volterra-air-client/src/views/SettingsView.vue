@@ -6,6 +6,7 @@ import DisplaySection from '@/components/settings/DisplaySection.vue';
 import NetworkSection from '@/components/settings/NetworkSection.vue';
 import ZonesSection from '@/components/settings/ZonesSection.vue';
 import SpeakersSection from '@/components/settings/SpeakersSection.vue';
+import UpdateSection from '@/components/settings/UpdateSection.vue';
 </script>
 
 <template>
@@ -15,6 +16,7 @@ import SpeakersSection from '@/components/settings/SpeakersSection.vue';
     <SpeakersSection />
     <DisplaySection />
     <NetworkSection />
+    <UpdateSection />
     <DeviceSection />
     <AdvancedSection />
   </div>

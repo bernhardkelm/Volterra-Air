@@ -185,6 +185,10 @@ if [[ "$VARIANT" == image ]]; then
   install_rendered ../config/wifi-countries.txt /usr/lib/volterra/wifi-countries.txt
   install_rendered volterra-access.service /etc/systemd/system/volterra-access.service
   install_rendered volterra-access /usr/lib/volterra/access 755
+
+  echo "Installing the update check..."
+  install_rendered volterra-update-check.service /etc/systemd/system/volterra-update-check.service
+  install_rendered volterra-update-check /usr/lib/volterra/update-check 755
 fi
 
 echo "Installing polkit rule for OwnTone restart, reboot, power-off and network setup..."

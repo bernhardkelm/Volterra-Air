@@ -33,10 +33,12 @@ polkit.addRule(function (action, subject) {
     return polkit.Result.YES;
   }
 
+  // set-reboot-parameter starts an installed update once
   // -multiple-sessions variants, a login of another user must not block a headless reboot
   var powerActions = [
     "org.freedesktop.login1.reboot",
     "org.freedesktop.login1.reboot-multiple-sessions",
+    "org.freedesktop.login1.set-reboot-parameter",
     "org.freedesktop.login1.power-off",
     "org.freedesktop.login1.power-off-multiple-sessions"
   ];

@@ -1,5 +1,6 @@
 import type { AnimationEntry } from './animation.js';
 import type { OwnToneOutput } from './owntone.js';
+import type { UpdateStatus } from './update.js';
 
 /** Zone definition, created in the zone setup. */
 export interface ZoneConfig {
@@ -74,6 +75,7 @@ export type WsServerMessage =
   | { type: 'error'; message: string }
   | { type: 'outputs'; payload: OwnToneOutput[] }
   | { type: 'status'; payload: HardwareStatus }
+  | { type: 'update'; payload: UpdateStatus }
   /** Full animation library, sent after every persisted create, update, delete or duplicate. */
   | { type: 'animations'; payload: AnimationEntry[] };
 

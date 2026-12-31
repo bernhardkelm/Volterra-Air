@@ -33,3 +33,7 @@ export const STATE_PATH = join(DATA_DIR, 'state.json');
 export const CUSTOM_ANIMATIONS_PATH = join(DATA_DIR, 'custom-animations.json');
 /** Read by volterra-wifi-country.service, only written when the Wi-Fi setup is enabled. */
 export const WIFI_COUNTRY_PATH = join(DATA_DIR, 'wifi-country');
+/** Read and removed by volterra-update-check.service, only written on the system image. */
+export const UPDATE_PENDING_PATH = join(DATA_DIR, 'update-pending');
+/** Downloaded update file, only there during an installation. */
+export const UPDATE_BUNDLE_PATH = join(DATA_DIR, 'update', 'update.raucb');
