@@ -22,3 +22,4 @@ Nothing here is promised.
 - **NFC tags.** Open the controls or start a zone by holding a phone to the case or a record sleeve.
 - **Automatic on and off.** Switch on when the needle touches the record and off after some minutes of silence, both based on the level of the audio input.
 - **Reminder at the end of a side.** A notification when the input goes silent.
+- **Audio input on the main board.** Maybe, for a cheaper device: only the input of the HiFiBerry is used, so a redesigned board with its own ADC chip, such as the PCM1808, could replace it.
